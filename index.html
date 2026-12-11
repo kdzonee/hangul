@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>한글 해득 징검다리 워크북 (통합본 v1.0)</title>
+<style>
+  /* ================= 1. 디자인 토큰 & 기본 설정 ================= */
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --ink-sub: #475569;
+    --border: #e2e8f0;
+    --border-strong: #94a3b8;
+    --cho: #2563eb;       /* 자음(초성) 파랑 */
+    --cho-soft: #eff6ff;
+    --jung: #ea580c;      /* 모음(중성) 주황 */
+    --jung-soft: #fff7ed;
+    --jong: #dc2626;      /* 받침(종성) 빨강 */
+    --jong-soft: #fef2f2;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+  }
+
+  /* 흑백 고대비 모드 */
+  body.bw-mode {
+    --cho: #111827;
+    --cho-soft: #f3f4f6;
+    --jung: #374151;
+    --jung-soft: #f9fafb;
+    --jong: #000000;
+    --jong-soft: #e5e7eb;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    line-height: 1.45;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button, input, select { font-family: inherit; }
+  button { cursor: pointer; }
+
+  /* ================= 2. 상단 교사용 컨트롤 패널 ================= */
+  .app-shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 16px 14px 72px;
+  }
+
+  .control-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 22px;
+  }
+
+  .cp-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+
+  .brand-title {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand-badge {
+    font-size: 0.74rem;
+    background: var(--cho-soft);
+    color: var(--cho);
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-weight: 800;
+  }
+
+  .brand-sub {
+    margin: 3px 0 0;
+    font-size: 0.84rem;
+    color: var(--ink-sub);
+    font-weight: 600;
+  }
+
+  .mode-switch {
+    display: inline-flex;
+    background: #f1f5f9;
+    padding: 4px;
+    border-radius: 12px;
+    gap: 4px;
+  }
+
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-sub);
+    font-size: 0.88rem;
+    font-weight: 800;
+    padding: 9px 15px;
+    border-radius: 9px;
+    transition: all 0.15s;
+  }
+
+  .mode-btn.active {
+    background: #0f172a;
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+  }
+
+  /* 4개 영역 10단계 그리드 */
+  .domains-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 960px) { .domains-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .domains-grid { grid-template-columns: 1fr; } }
+
+  .domain-card {
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 10px;
+    background: #f8fafc;
+  }
+  .domain-card.d1 { border-top: 4px solid #2563eb; }
+  .domain-card.d2 { border-top: 4px solid #d97706; }
+  .domain-card.d3 { border-top: 4px solid #dc2626; }
+  .domain-card.d4 { border-top: 4px solid #7c3aed; }
+
+  .domain-label {
+    font-size: 0.75rem;
+    font-weight: 900;
+    color: var(--ink-sub);
+    margin-bottom: 7px;
+  }
+
+  .step-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .step-btn {
+    text-align: left;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 7px 9px;
+    border-radius: 9px;
+    transition: all 0.14s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .step-btn:hover { border-color: var(--border-strong); background: #f1f5f9; }
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 20px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 900;
+    background: #e2e8f0;
+    color: #334155;
+    flex-shrink: 0;
+  }
+  .d1 .step-btn.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .d2 .step-btn.active { background: #d97706; border-color: #d97706; color: #fff; }
+  .d3 .step-btn.active { background: #dc2626; border-color: #dc2626; color: #fff; }
+  .d4 .step-btn.active { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+  .step-btn.active .step-num { background: rgba(255,255,255,0.25); color: #fff; }
+
+  /* 설정 행 */
+  .cp-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding-top: 10px;
+    margin-top: 10px;
+    border-top: 1px solid #f1f5f9;
+  }
+  .cp-label {
+    font-size: 0.78rem;
+    font-weight: 900;
+    color: var(--ink-sub);
+    min-width: 68px;
+  }
+  .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill {
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: #334155;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 9px;
+    transition: all 0.14s;
+  }
+  .pill:hover:not(:disabled) { border-color: var(--border-strong); }
+  .pill.active { background: #0f172a; border-color: #0f172a; color: #fff; }
+  .pill:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .cp-input {
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    background: #f8fafc;
+    color: var(--ink);
+  }
+  .cp-input:focus { outline: none; border-color: #2563eb; background: #fff; }
+
+  .cp-select {
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    padding: 7px 11px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    background: #fff;
+    color: var(--ink);
+  }
+
+  .cp-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #334155;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .cp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .btn-action {
+    border: none;
+    border-radius: 10px;
+    padding: 9px 15px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.1s;
+  }
+  .btn-action:active { transform: scale(0.97); }
+  .btn-refresh { background: #2563eb; color: #fff; }
+  .btn-print { background: #0f172a; color: #fff; }
+
+  .auto-note {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: var(--amber);
+    background: var(--amber-soft);
+    border: 1px solid #fde68a;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  /* ================= 3. A4 용지 & 인쇄 레이아웃 ================= */
+  .pages-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .a4-page {
+    width: 210mm;
+    min-height: 297mm;
+    background: #ffffff;
+    padding: 10mm 11mm;
+    border-radius: 6px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+    display: flex;
+    flex-direction: column;
+    color: #111;
+    position: relative;
+  }
+  @media screen and (max-width: 820px) {
+    .a4-page { width: 100%; min-height: auto; padding: 14px; }
+  }
+
+  .ws-header {
+    border-bottom: 2.4px solid #111;
+    padding-bottom: 6px;
+    margin-bottom: 9px;
+    flex-shrink: 0;
+  }
+  .ws-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #334155;
+    margin-bottom: 3px;
+  }
+  .ws-badge {
+    display: inline-block;
+    border: 1.8px solid #111;
+    border-radius: 999px;
+    padding: 1px 9px;
+    font-weight: 900;
+    color: #111;
+  }
+  .ws-page-tag {
+    display: inline-block;
+    background: #111;
+    color: #fff;
+    border-radius: 5px;
+    padding: 1px 8px;
+    font-weight: 800;
+    margin-left: 5px;
+  }
+  .ws-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 8px;
+  }
+  .ws-title {
+    margin: 0;
+    font-size: 1.32rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+  .ws-meta {
+    display: flex;
+    gap: 12px;
+    font-size: 0.84rem;
+    font-weight: 800;
+  }
+  .ws-meta-line {
+    display: inline-block;
+    min-width: 72px;
+    border-bottom: 1.8px solid #111;
+    text-align: center;
+  }
+  .ws-guide {
+    margin-top: 6px;
+    background: #f8fafc;
+    border: 1.4px solid #334155;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  .ws-footer {
+    margin-top: 8px;
+    padding-top: 5px;
+    border-top: 1.4px dashed #94a3b8;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #475569;
+    flex-shrink: 0;
+  }
+
+  .ws-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  /* 문제 그리드 (A4 꽉 채우기) */
+  .problem-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 9px 11px;
+    align-content: stretch;
+  }
+  .problem-grid.cols-1 { grid-template-columns: 1fr; }
+  .problem-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .problem-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+  .density-8 .q-card { padding: 11px 13px; }
+  .density-12 .problem-grid { gap: 7px 10px; }
+  .density-12 .q-card { padding: 8px 10px; }
+  .density-16 .problem-grid { gap: 5px 8px; }
+  .density-16 .q-card { padding: 5px 8px; gap: 3px; border-radius: 9px; }
+  .density-16 .write-box { width: 40px; height: 40px; font-size: 1.55rem; }
+  .density-16 .write-box.sm { width: 34px; height: 34px; font-size: 1.3rem; }
+  .density-16 .big-char { font-size: 1.7rem; }
+
+  .q-card {
+    border: 1.5px solid #334155;
+    border-radius: 12px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    position: relative;
+  }
+
+  .q-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .q-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 21px;
+    height: 21px;
+    border: 1.6px solid #111;
+    border-radius: 50%;
+    font-size: 0.74rem;
+    font-weight: 900;
+    flex-shrink: 0;
+    background: #fff;
+  }
+
+  /* ================= 4. 한글 십자선 쓰기 칸 & 색깔 신호등 ================= */
+  .write-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .write-box {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border: 2px solid #1e293b;
+    border-radius: 6px;
+    background: #fff;
+    font-size: 1.85rem;
+    font-weight: 800;
+    line-height: 1;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .write-box.lg { width: 56px; height: 56px; font-size: 2.2rem; }
+  .write-box.sm { width: 38px; height: 38px; font-size: 1.45rem; }
+  .write-box.space-box {
+    width: 16px;
+    border: 1.5px dashed #cbd5e1;
+    background: #f8fafc;
+  }
+  .write-box.space-box::before,
+  .write-box.space-box::after { display: none; }
+
+  /* 십자 점선 보조선 */
+  .write-box::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 50%;
+    border-top: 1px dashed #cbd5e1;
+    pointer-events: none;
+  }
+  .write-box::after {
+    content: "";
+    position: absolute;
+    top: 0; bottom: 0; left: 50%;
+    border-left: 1px dashed #cbd5e1;
+    pointer-events: none;
+  }
+
+  .ghost-char {
+    color: #cbd5e1;
+    position: relative;
+    z-index: 1;
+    user-select: none;
+  }
+  .solid-char {
+    color: #0f172a;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* 색깔 신호등 자모 칩 */
+  .jamo-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    height: 26px;
+    padding: 0 5px;
+    border-radius: 7px;
+    font-size: 0.96rem;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .jamo-cho { background: var(--cho-soft); color: var(--cho); border: 1.6px solid var(--cho); }
+  .jamo-jung { background: var(--jung-soft); color: var(--jung); border: 1.6px solid var(--jung); }
+  .jamo-jong { background: var(--jong-soft); color: var(--jong); border: 1.6px solid var(--jong); }
+  .jamo-eq { font-size: 0.9rem; font-weight: 900; color: #64748b; }
+
+  .big-char {
+    font-size: 2.05rem;
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.1;
+  }
+  .emoji-cue {
+    font-size: 1.65rem;
+    line-height: 1;
+  }
+  .sound-cue {
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--jong-soft);
+    color: var(--jong);
+    border: 1px solid var(--jong);
+  }
+  .check-circle-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #475569;
+  }
+  .mini-star-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border: 1.4px solid #64748b;
+    border-radius: 4px;
+    font-size: 0.7rem;
+  }
+
+  /* 미니 워크북 표지 */
+  .cover-page {
+    justify-content: space-between;
+    text-align: center;
+    border: 3px double #1e293b;
+  }
+  .cover-inner {
+    flex: 1;
+    border: 2px solid #cbd5e1;
+    border-radius: 16px;
+    padding: 26px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .cover-ribbon {
+    display: inline-block;
+    background: #0f172a;
+    color: #fff;
+    padding: 6px 18px;
+    border-radius: 999px;
+    font-size: 0.92rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+  }
+  .cover-title {
+    font-size: 2.45rem;
+    font-weight: 900;
+    margin: 12px 0 8px;
+    letter-spacing: -0.03em;
+    color: #0f172a;
+  }
+  .cover-target-box {
+    background: #f8fafc;
+    border: 2px solid #1e293b;
+    border-radius: 16px;
+    padding: 14px 28px;
+    margin: 10px 0;
+  }
+  .cover-stars-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    width: 100%;
+    max-width: 520px;
+    margin: 14px 0;
+  }
+  .cover-star-card {
+    border: 1.8px solid #334155;
+    border-radius: 12px;
+    padding: 12px 8px;
+    background: #fff;
+  }
+  .cover-star-icon {
+    font-size: 1.9rem;
+    color: #cbd5e1;
+    margin-bottom: 4px;
+  }
+  .cover-meta-box {
+    width: 100%;
+    max-width: 480px;
+    border-top: 2px solid #1e293b;
+    padding-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 1.05rem;
+    font-weight: 800;
+  }
+
+  /* ================= 5. 태블릿 직접 풀이 모드 ================= */
+  .tablet-shell {
+    max-width: 920px;
+    margin: 0 auto;
+  }
+  .tb-top-bar {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .tb-subtabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tb-subtab {
+    border: 1.5px solid var(--border);
+    background: #f8fafc;
+    color: #334155;
+    font-size: 0.86rem;
+    font-weight: 800;
+    padding: 8px 14px;
+    border-radius: 10px;
+  }
+  .tb-subtab.active {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #fff;
+  }
+
+  .tb-panel {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  /* 손가락 따라 쓰기 캔버스 */
+  .canvas-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .canvas-box-wrap {
+    position: relative;
+    width: 300px;
+    height: 300px;
+    border: 3px solid #1e293b;
+    border-radius: 18px;
+    background: #fff;
+    overflow: hidden;
+    touch-action: none;
+  }
+  .canvas-box-wrap::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 50%;
+    border-top: 2px dashed #cbd5e1;
+    pointer-events: none;
+  }
+  .canvas-box-wrap::after {
+    content: "";
+    position: absolute;
+    top: 0; bottom: 0; left: 50%;
+    border-left: 2px dashed #cbd5e1;
+    pointer-events: none;
+  }
+  .canvas-ghost {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 190px;
+    font-weight: 900;
+    color: rgba(148, 163, 184, 0.28);
+    pointer-events: none;
+    user-select: none;
+    line-height: 1;
+  }
+  #trace-canvas {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  .pen-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+  }
+  .pen-dot.active { border-color: #0f172a; transform: scale(1.12); }
+
+  /* 소리 듣고 찾기 퀴즈 */
+  .quiz-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .quiz-opt-btn {
+    border: 2.5px solid var(--border-strong);
+    background: #f8fafc;
+    border-radius: 18px;
+    padding: 24px 12px;
+    font-size: 2.1rem;
+    font-weight: 900;
+    color: var(--ink);
+    transition: all 0.14s;
+  }
+  .quiz-opt-btn:hover { background: #eff6ff; border-color: #2563eb; }
+  .quiz-opt-btn.correct { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+  .quiz-opt-btn.wrong { background: var(--jong-soft); border-color: var(--jong); color: var(--jong); }
+
+  /* 자모 합체 실험실 */
+  .lab-result {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #f8fafc;
+    border: 2.5px solid #1e293b;
+    border-radius: 20px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .lab-big-char {
+    font-size: 5.5rem;
+    font-weight: 900;
+    line-height: 1.05;
+    color: #0f172a;
+  }
+  .lab-picker-row {
+    margin-bottom: 12px;
+  }
+  .lab-keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .lab-key {
+    min-width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1.8px solid var(--border-strong);
+    background: #fff;
+    font-size: 1.1rem;
+    font-weight: 900;
+  }
+  .lab-key.cho.active { background: var(--cho); border-color: var(--cho); color: #fff; }
+  .lab-key.jung.active { background: var(--jung); border-color: var(--jung); color: #fff; }
+  .lab-key.jong.active { background: var(--jong); border-color: var(--jong); color: #fff; }
+
+  .toast {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 800;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s ease;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ================= 6. A4 인쇄 전용 규칙 ================= */
+  @media print {
+    @page { size: A4 portrait; margin: 8mm; }
+    html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+    .no-print { display: none !important; }
+    .app-shell { max-width: none !important; padding: 0 !important; margin: 0 !important; }
+    .pages-container { display: block !important; gap: 0 !important; }
+    .a4-page {
+      width: 100% !important;
+      height: 280mm !important;
+      min-height: 280mm !important;
+      max-height: 280mm !important;
+      margin: 0 !important;
+      padding: 2mm 3mm !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      page-break-after: always;
+      break-after: page;
+      overflow: hidden !important;
+    }
+    .a4-page:last-child {
+      page-break-after: auto !important;
+      break-after: auto !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- ================= 교사용 상단 컨트롤 패널 ================= -->
+  <header class="control-panel no-print">
+    <div class="cp-top">
+      <div>
+        <h1 class="brand-title">📖 한글 해득 징검다리 워크북 <span class="brand-badge">통합본 v1.0</span></h1>
+        <p class="brand-sub">원하는 자모·받침만 콕 집어 무한 반복하는 A4 워크북 &amp; 태블릿 학습 도구</p>
+      </div>
+      <div class="mode-switch">
+        <button type="button" class="mode-btn active" data-mode="print">🖨️ 인쇄용 학습지·워크북</button>
+        <button type="button" class="mode-btn" data-mode="tablet">📱 태블릿 직접 풀이 (음성·쓰기·퀴즈)</button>
+      </div>
+    </div>
+
+    <!-- 4개 영역 10단계 선택기 -->
+    <div class="domains-grid" id="domains-grid"></div>
+
+    <!-- 동적 타깃 필터 바 -->
+    <div class="cp-row" id="target-row">
+      <span class="cp-label">집중 타깃</span>
+      <div class="pill-group" id="target-pills"></div>
+      <div class="pill-group" id="vowel-toggle-wrap" style="display:none;margin-left:auto;"></div>
+    </div>
+
+    <!-- 도움 수준 & 문제 수 -->
+    <div class="cp-row">
+      <span class="cp-label">도움 수준</span>
+      <div class="pill-group" id="help-pills"></div>
+      <span id="auto-note" class="auto-note" style="display:none;">세트 선택 중 (도움 단계 자동 구성)</span>
+
+      <span class="cp-label" style="margin-left:8px;">문제 수</span>
+      <div class="pill-group" id="density-pills"></div>
+    </div>
+
+    <!-- 출력 구성 & 학교/이름 -->
+    <div class="cp-row">
+      <span class="cp-label">출력 구성</span>
+      <select id="sel-pack" class="cp-select">
+        <option value="single">📄 1장 (오늘 치)</option>
+        <option value="master3">🎯 단계 마스터 3장 (많음 → 보통 → 없음)</option>
+        <option value="workbook">📘 나만의 미니 워크북 (표지 + 4쪽 종합)</option>
+        <option value="repeat5">🔁 같은 레벨 5장 반복 인쇄</option>
+      </select>
+
+      <input type="text" id="inp-school" class="cp-input" style="width:175px;" value="가덕초등학교 2학년 1반" placeholder="학교/학년/반">
+      <input type="text" id="inp-student" class="cp-input" style="width:185px;" placeholder="이름 (표지·학습지 자동 반영)">
+    </div>
+
+    <!-- 옵션 & 실행 버튼 -->
+    <div class="cp-row">
+      <label class="cp-check">
+        <input type="checkbox" id="chk-color" checked>
+        🎨 색깔 신호등 (<span style="color:#2563eb;">자음 파랑</span> · <span style="color:#ea580c;">모음 주황</span> · <span style="color:#dc2626;">받침 빨강</span>)
+      </label>
+      <div class="cp-actions">
+        <button type="button" id="btn-shuffle" class="btn-action btn-refresh">🎲 새 문제 섞기</button>
+        <button type="button" id="btn-print" class="btn-action btn-print">🖨️ A4 인쇄 / PDF 저장</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= A4 인쇄 미리보기 영역 ================= -->
+  <main id="print-area" class="pages-container"></main>
+
+  <!-- ================= 태블릿 직접 풀이 영역 ================= -->
+  <section id="tablet-area" class="tablet-shell no-print" style="display:none;"></section>
+</div>
+
+<div id="toast" class="toast no-print"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  /* ================= 1. 한글 유니코드 조합/분해 엔진 ================= */
+  const CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+  const JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+  const JONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+
+  const VOWELS_6 = ['ㅏ','ㅓ','ㅗ','ㅜ','ㅡ','ㅣ'];
+  const VOWELS_10 = ['ㅏ','ㅑ','ㅓ','ㅕ','ㅗ','ㅛ','ㅜ','ㅠ','ㅡ','ㅣ'];
+  const BASIC_CONSONANTS = ['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+  const REP_BATCHIMS = ['ㅁ','ㄴ','ㅇ','ㄹ','ㄱ','ㅂ','ㄷ'];
+
+  function compose(cho, jung, jong = '') {
+    const ci = CHO.indexOf(cho);
+    const ji = JUNG.indexOf(jung);
+    const ti = JONG.indexOf(jong);
+    if (ci < 0 || ji < 0 || ti < 0) return '';
+    return String.fromCharCode(0xAC00 + (ci * 21 + ji) * 28 + ti);
+  }
+
+  function decompose(ch) {
+    if (!ch) return null;
+    const code = ch.charCodeAt(0) - 0xAC00;
+    if (code < 0 || code > 11171) return null;
+    const ci = Math.floor(code / 588);
+    const ji = Math.floor((code % 588) / 28);
+    const ti = code % 28;
+    return { cho: CHO[ci], jung: JUNG[ji], jong: JONG[ti], base: compose(CHO[ci], JUNG[ji], '') };
+  }
+
+  function renderJamoChips(ch) {
+    const d = decompose(ch);
+    if (!d) return `<span class="jamo-chip jamo-cho">${ch}</span>`;
+    let html = `<span class="jamo-chip jamo-cho">${d.cho}</span><span class="jamo-eq">+</span><span class="jamo-chip jamo-jung">${d.jung}</span>`;
+    if (d.jong) {
+      html += `<span class="jamo-eq">+</span><span class="jamo-chip jamo-jong">${d.jong}</span>`;
+    }
+    return html;
+  }
+
+  /* ================= 2. 10단계 커리큘럼 & 초등 어휘·문장 DB ================= */
+  const DOMAINS = [
+    { id: 'd1', name: '영역 1 · 기초 자모·CV (시우·민우)', steps: [1, 2, 3] },
+    { id: 'd2', name: '영역 2 · 확장 자모', steps: [4, 5] },
+    { id: 'd3', name: '영역 3 · 대표 받침 7개 (다빈이)', steps: [6, 7, 8] },
+    { id: 'd4', name: '영역 4 · 심화·완성', steps: [9, 10] }
+  ];
+
+  const STAGES = {
+    1: {
+      name: '기본 모음·자음 익히기',
+      title: '기본 모음 · 자음 바르게 쓰기',
+      targets: [
+        { id: 'v', label: '모음 (ㅏ~ㅣ)' },
+        { id: 'c', label: '자음 (ㄱ~ㅎ)' },
+        { id: 'mix', label: '모음·자음 혼합' }
+      ],
+      guide: {
+        high: '십자 점선에 맞춰 연한 글씨를 따라 쓰고, 소리 내어 읽어 보세요.',
+        medium: '보기를 보고 십자선 칸 안에 바르게 따라 써 보세요.',
+        none: '글자의 모양을 잘 떠올리며 빈칸에 스스로 써 보세요.'
+      }
+    },
+    2: {
+      name: '받침 없는 글자 합체',
+      title: '자음 + 모음 글자 합체하기',
+      targets: [
+        { id: 'ㄱ', label: 'ㄱ 집중' }, { id: 'ㄴ', label: 'ㄴ 집중' }, { id: 'ㄷ', label: 'ㄷ 집중' },
+        { id: 'ㄹ', label: 'ㄹ 집중' }, { id: 'ㅁ', label: 'ㅁ 집중' }, { id: 'ㅂ', label: 'ㅂ 집중' },
+        { id: 'ㅅ', label: 'ㅅ 집중' }, { id: 'ㅇ', label: 'ㅇ 집중' },
+        { id: 'g1', label: '기초1(ㄱㄴㄷㄹ)' }, { id: 'g2', label: '기초2(ㅁㅂㅅㅇ)' },
+        { id: 'g3', label: '기초3(ㅈㅊㅋㅌㅍㅎ)' }, { id: 'all', label: '전체' }
+      ],
+      guide: {
+        high: '파란 자음과 주황 모음을 합쳐 읽고, 십자선 칸에 따라 써 보세요.',
+        medium: '자음과 모음이 만나 어떤 소리가 나는지 읽고 빈칸에 써 보세요.',
+        none: '자음과 모음을 합친 글자를 스스로 써 보고 큰 소리로 읽어 보세요.'
+      }
+    },
+    3: {
+      name: '받침 없는 낱말 (2~3음절)',
+      title: '받침 없는 낱말 읽기 · 쓰기',
+      targets: [
+        { id: 'ㄱ', label: 'ㄱ 집중' }, { id: 'ㄴ', label: 'ㄴ 집중' }, { id: 'ㄷ', label: 'ㄷ 집중' },
+        { id: 'ㄹ', label: 'ㄹ 집중' }, { id: 'ㅁ', label: 'ㅁ 집중' }, { id: 'ㅂ', label: 'ㅂ 집중' },
+        { id: 'ㅅ', label: 'ㅅ 집중' }, { id: 'ㅇ', label: 'ㅇ 집중' },
+        { id: 'g1', label: '기초1(ㄱㄴㄷㄹ)' }, { id: 'g2', label: '기초2(ㅁㅂㅅㅇ)' },
+        { id: 'g3', label: '기초3(ㅈㅊㅋㅌㅍㅎ)' }, { id: 'all', label: '전체' }
+      ],
+      guide: {
+        high: '그림을 보고 낱말을 소리 내어 읽은 뒤, 연한 글씨를 따라 써 보세요.',
+        medium: '그림을 보고 빈칸에 알맞은 글자를 채워 낱말을 완성해 보세요.',
+        none: '그림을 보고 낱말 전체를 십자선 칸에 스스로 써 보세요.'
+      }
+    },
+    4: {
+      name: '쌍자음·거센소리 구별',
+      title: '예사소리 · 거센소리 · 된소리 구별',
+      targets: [
+        { id: 'g', label: 'ㄱ-ㅋ-ㄲ' }, { id: 'd', label: 'ㄷ-ㅌ-ㄸ' },
+        { id: 'b', label: 'ㅂ-ㅍ-ㅃ' }, { id: 's', label: 'ㅅ-ㅆ' },
+        { id: 'j', label: 'ㅈ-ㅊ-ㅉ' }, { id: 'all', label: '전체 혼합' }
+      ],
+      guide: {
+        high: '세 글자의 소리 차이를 느끼며 큰 소리로 읽고 따라 써 보세요.',
+        medium: '소리 내어 비교해 읽고, 빈칸에 알맞은 글자를 써 보세요.',
+        none: '예사소리·거센소리·된소리를 정확히 구별하여 써 보세요.'
+      }
+    },
+    5: {
+      name: '복잡한 모음 (이중모음)',
+      title: '복잡한 모음 (이중모음) 집중 훈련',
+      targets: [
+        { id: 'ae', label: 'ㅐ/ㅔ 집중' }, { id: 'wa', label: 'ㅘ/ㅝ 집중' },
+        { id: 'wi', label: 'ㅟ/ㅢ 집중' }, { id: 'yae', label: 'ㅒ/ㅖ 집중' },
+        { id: 'all', label: '전체 혼합' }
+      ],
+      guide: {
+        high: '복잡한 모음의 모양과 소리를 확인하며 낱말을 따라 써 보세요.',
+        medium: '그림을 보고 복잡한 모음이 들어간 글자를 빈칸에 써 보세요.',
+        none: '복잡한 모음에 주의하며 낱말을 바르게 써 보세요.'
+      }
+    },
+    6: {
+      name: '대표 받침 합체·분해',
+      title: '대표 받침 합체 · 분해 훈련',
+      targets: [
+        { id: 'ㅁ', label: 'ㅁ 집중' }, { id: 'ㄴ', label: 'ㄴ 집중' }, { id: 'ㅇ', label: 'ㅇ 집중' },
+        { id: 'ㄹ', label: 'ㄹ 집중' }, { id: 'ㄱ', label: 'ㄱ 집중' }, { id: 'ㅂ', label: 'ㅂ 집중' },
+        { id: 'ㄷ', label: 'ㄷ 집중' }, { id: 'all', label: '전체 7받침 혼합' }
+      ],
+      guide: {
+        high: '받침 없는 글자 아래에 빨간 받침이 붙는 모습을 보며 읽고 따라 써 보세요.',
+        medium: '글자와 받침을 합쳐서 빈칸에 쓰고, 소리 내어 읽어 보세요.',
+        none: '글자와 받침을 스스로 합치거나 분해하여 빈칸에 써 보세요.'
+      }
+    },
+    7: {
+      name: '받침 쌍둥이·의미 낱말',
+      title: '받침 쌍둥이 비교 · 의미 낱말',
+      targets: [
+        { id: 'ㅁ', label: 'ㅁ 집중' }, { id: 'ㄴ', label: 'ㄴ 집중' }, { id: 'ㅇ', label: 'ㅇ 집중' },
+        { id: 'ㄹ', label: 'ㄹ 집중' }, { id: 'ㄱ', label: 'ㄱ 집중' }, { id: 'ㅂ', label: 'ㅂ 집중' },
+        { id: 'ㄷ', label: 'ㄷ 집중' }, { id: 'all', label: '전체 7받침 혼합' }
+      ],
+      guide: {
+        high: '받침이 없을 때와 있을 때의 소리를 비교해 읽고, 낱말을 따라 써 보세요.',
+        medium: '그림과 쌍둥이 글자를 보며 빈칸에 알맞은 받침 글자를 써 보세요.',
+        none: '그림을 보고 받침에 주의하며 낱말을 스스로 써 보세요.'
+      }
+    },
+    8: {
+      name: '외계어(무의미) 해독 챌린지',
+      title: '외계어(무의미 단어) 해독 챌린지',
+      targets: [
+        { id: 'ㅁ', label: 'ㅁ 집중' }, { id: 'ㄴ', label: 'ㄴ 집중' }, { id: 'ㅇ', label: 'ㅇ 집중' },
+        { id: 'ㄹ', label: 'ㄹ 집중' }, { id: 'ㄱ', label: 'ㄱ 집중' }, { id: 'ㅂ', label: 'ㅂ 집중' },
+        { id: 'ㄷ', label: 'ㄷ 집중' }, { id: 'all', label: '전체 7받침 혼합' }
+      ],
+      guide: {
+        high: '뜻이 없는 외계어예요! 자음+모음+받침 신호등을 보고 큰 소리로 3번 읽고 써 보세요.',
+        medium: '외계어 글자를 소리 내어 읽고, 3번 읽었으면 체크한 뒤 빈칸에 써 보세요.',
+        none: '통암기 없이 글자 그대로 정확하게 소리 내어 읽고 스스로 써 보세요.'
+      }
+    },
+    9: {
+      name: '대표음 받침·기초 겹받침',
+      title: '대표음 같은 받침 · 기초 겹받침',
+      targets: [
+        { id: 'd_rep', label: '대표음 [ㄷ] (ㅅ·ㅈ·ㅊ·ㅌ)' },
+        { id: 'gb_rep', label: '대표음 [ㄱ/ㅂ] (ㅋ·ㄲ·ㅍ)' },
+        { id: 'double', label: '기초 겹받침' },
+        { id: 'all', label: '전체 혼합' }
+      ],
+      guide: {
+        high: '소리 나는 모양([ㄷ], [ㄱ] 등)과 실제 쓰는 받침을 비교하며 따라 써 보세요.',
+        medium: '그림과 소리 힌트를 보고 빈칸에 알맞은 받침 글자를 써 보세요.',
+        none: '헷갈리는 받침과 겹받침에 주의하며 낱말을 바르게 써 보세요.'
+      }
+    },
+    10: {
+      name: '짧은 문장 읽기·받아쓰기',
+      title: '짧은 문장 띄어쓰기 · 받아쓰기',
+      targets: [
+        { id: 'cv', label: '받침 없는 문장' },
+        { id: 'batchim', label: '대표 받침 문장' },
+        { id: 'all', label: '전체 혼합' }
+      ],
+      guide: {
+        high: '문장을 소리 내어 읽고, 띄어쓰기 빈칸에 주의하며 따라 써 보세요.',
+        medium: '문장을 읽고 비어 있는 낱말 칸을 채워 문장을 완성해 보세요.',
+        none: '문장을 보고(또는 듣고) 띄어쓰기에 맞춰 스스로 써 보세요.'
+      }
+    }
+  };
+
+  /* 초등 친숙 CV 낱말 DB (받침 0개) */
+  const CV_WORDS = [
+    { w: '가위', e: '✂️', c: 'ㄱ' }, { w: '고구마', e: '🍠', c: 'ㄱ' }, { w: '고기', e: '🥩', c: 'ㄱ' }, { w: '구두', e: '👞', c: 'ㄱ' }, { w: '기차', e: '🚂', c: 'ㄱ' }, { w: '거미', e: '🕷️', c: 'ㄱ' },
+    { w: '나비', e: '🦋', c: 'ㄴ' }, { w: '나무', e: '🌳', c: 'ㄴ' }, { w: '노래', e: '🎵', c: 'ㄴ' }, { w: '누나', e: '👧', c: 'ㄴ' }, { w: '너구리', e: '🦝', c: 'ㄴ' },
+    { w: '다리', e: '🌉', c: 'ㄷ' }, { w: '두부', e: '⬜', c: 'ㄷ' }, { w: '도토리', e: '🌰', c: 'ㄷ' }, { w: '도로', e: '🛣️', c: 'ㄷ' }, { w: '다람쥐', e: '🐿️', c: 'ㄷ' },
+    { w: '라디오', e: '📻', c: 'ㄹ' }, { w: '레고', e: '🧱', c: 'ㄹ' }, { w: '루비', e: '💎', c: 'ㄹ' }, { w: '오리', e: '🦆', c: 'ㄹ' }, { w: '우리', e: '👫', c: 'ㄹ' },
+    { w: '모자', e: '🧢', c: 'ㅁ' }, { w: '머리', e: '🗣️', c: 'ㅁ' }, { w: '무지개', e: '🌈', c: 'ㅁ' }, { w: '미소', e: '😊', c: 'ㅁ' }, { w: '마차', e: '🎠', c: 'ㅁ' },
+    { w: '바다', e: '🌊', c: 'ㅂ' }, { w: '바나나', e: '🍌', c: 'ㅂ' }, { w: '비누', e: '🧼', c: 'ㅂ' }, { w: '버스', e: '🚌', c: 'ㅂ' }, { w: '보라', e: '💜', c: 'ㅂ' },
+    { w: '사자', e: '🦁', c: 'ㅅ' }, { w: '소라', e: '🐚', c: 'ㅅ' }, { w: '시소', e: '🛝', c: 'ㅅ' }, { w: '수저', e: '🥄', c: 'ㅅ' }, { w: '소리', e: '🔊', c: 'ㅅ' },
+    { w: '아이', e: '🧒', c: 'ㅇ' }, { w: '오이', e: '🥒', c: 'ㅇ' }, { w: '우유', e: '🥛', c: 'ㅇ' }, { w: '여우', e: '🦊', c: 'ㅇ' }, { w: '아기', e: '👶', c: 'ㅇ' }, { w: '우주', e: '🚀', c: 'ㅇ' },
+    { w: '자두', e: '🍑', c: 'ㅈ' }, { w: '지도', e: '🗺️', c: 'ㅈ' }, { w: '주머니', e: '👝', c: 'ㅈ' }, { w: '지구', e: '🌍', c: 'ㅈ' },
+    { w: '치마', e: '👗', c: 'ㅊ' }, { w: '치즈', e: '🧀', c: 'ㅊ' }, { w: '초코', e: '🍫', c: 'ㅊ' },
+    { w: '코끼리', e: '🐘', c: 'ㅋ' }, { w: '쿠키', e: '🍪', c: 'ㅋ' }, { w: '키위', e: '🥝', c: 'ㅋ' }, { w: '카메라', e: '📷', c: 'ㅋ' },
+    { w: '타조', e: '🐦', c: 'ㅌ' }, { w: '토마토', e: '🍅', c: 'ㅌ' },
+    { w: '포도', e: '🍇', c: 'ㅍ' }, { w: '피자', e: '🍕', c: 'ㅍ' }, { w: '피아노', e: '🎹', c: 'ㅍ' },
+    { w: '하마', e: '🦛', c: 'ㅎ' }, { w: '호두', e: '🌰', c: 'ㅎ' }, { w: '호수', e: '🏞️', c: 'ㅎ' }, { w: '휴지', e: '🧻', c: 'ㅎ' }
+  ];
+
+  /* 4단계: 쌍자음·거센소리 대립 */
+  const STAGE4_SETS = {
+    g: [
+      { trip: ['가','카','까'], w: '까치', e: '🐦' }, { trip: ['고','코','꼬'], w: '꼬리', e: '🦊' },
+      { trip: ['구','쿠','꾸'], w: '쿠키', e: '🍪' }, { trip: ['기','키','끼'], w: '코끼리', e: '🐘' }
+    ],
+    d: [
+      { trip: ['다','타','따'], w: '타조', e: '🐦' }, { trip: ['도','토','또'], w: '토마토', e: '🍅' },
+      { trip: ['두','투','뚜'], w: '메뚜기', e: '🦗' }, { trip: ['디','티','띠'], w: '허리띠', e: '👖' }
+    ],
+    b: [
+      { trip: ['바','파','빠'], w: '파도', e: '🌊' }, { trip: ['보','포','뽀'], w: '포도', e: '🍇' },
+      { trip: ['부','푸','뿌'], w: '뿌리', e: '🌱' }, { trip: ['비','피','삐'], w: '피자', e: '🍕' }
+    ],
+    s: [
+      { trip: ['사','싸'], w: '사자', e: '🦁' }, { trip: ['소','쏘'], w: '소라', e: '🐚' },
+      { trip: ['수','쑤'], w: '수수', e: '🌾' }, { trip: ['시','씨'], w: '씨앗', e: '🌱' }
+    ],
+    j: [
+      { trip: ['자','차','짜'], w: '기차', e: '🚂' }, { trip: ['조','초','쪼'], w: '초코', e: '🍫' },
+      { trip: ['주','추','쭈'], w: '배추', e: '🥬' }, { trip: ['지','치','찌'], w: '치즈', e: '🧀' }
+    ]
+  };
+
+  /* 5단계: 복잡한 모음 (이중모음) */
+  const STAGE5_WORDS = {
+    ae: [
+      { w: '개구리', e: '🐸', hl: 0 }, { w: '개미', e: '🐜', hl: 0 }, { w: '새우', e: '🦐', hl: 0 }, { w: '배추', e: '🥬', hl: 0 },
+      { w: '게', e: '🦀', hl: 0 }, { w: '세모', e: '🔺', hl: 0 }, { w: '베개', e: '🛏️', hl: 0 }, { w: '제비', e: '🐦', hl: 0 }
+    ],
+    wa: [
+      { w: '사과', e: '🍎', hl: 1 }, { w: '과자', e: '🍪', hl: 0 }, { w: '기와', e: '🏠', hl: 1 }, { w: '화분', e: '🪴', hl: 0 },
+      { w: '샤워', e: '🚿', hl: 1 }, { w: '원숭이', e: '🐒', hl: 0 }, { w: '추워', e: '🥶', hl: 1 }, { w: '더워', e: '🥵', hl: 1 }
+    ],
+    wi: [
+      { w: '가위', e: '✂️', hl: 1 }, { w: '키위', e: '🥝', hl: 1 }, { w: '귀', e: '👂', hl: 0 }, { w: '주사위', e: '🎲', hl: 2 },
+      { w: '의자', e: '🪑', hl: 0 }, { w: '의사', e: '👨‍⚕️', hl: 0 }, { w: '무늬', e: '🎨', hl: 1 }, { w: '여의도', e: '🏙️', hl: 1 }
+    ],
+    yae: [
+      { w: '얘기', e: '💬', hl: 0 }, { w: '시계', e: '⏰', hl: 1 }, { w: '세계', e: '🌍', hl: 1 },
+      { w: '예절', e: '🙇', hl: 0 }, { w: '계단', e: '🪜', hl: 0 }, { w: '지혜', e: '💡', hl: 1 }
+    ]
+  };
+
+  /* 7단계: 대표 받침 7개별 의미 낱말 DB */
+  const BATCHIM_WORDS = {
+    'ㅁ': [
+      { w: '감', e: '🍊', ti: 0 }, { w: '곰', e: '🐻', ti: 0 }, { w: '밤', e: '🌰', ti: 0 }, { w: '봄', e: '🌸', ti: 0 },
+      { w: '엄마', e: '👩', ti: 0 }, { w: '김밥', e: '🍙', ti: 0 }, { w: '구름', e: '☁️', ti: 1 }, { w: '바람', e: '💨', ti: 1 },
+      { w: '사람', e: '🧑', ti: 1 }, { w: '마음', e: '❤️', ti: 1 }, { w: '그림', e: '🎨', ti: 1 }, { w: '소금', e: '🧂', ti: 1 }
+    ],
+    'ㄴ': [
+      { w: '눈', e: '⛄', ti: 0 }, { w: '손', e: '🖐️', ti: 0 }, { w: '산', e: '⛰️', ti: 0 }, { w: '문', e: '🚪', ti: 0 },
+      { w: '우산', e: '☂️', ti: 1 }, { w: '라면', e: '🍜', ti: 1 }, { w: '친구', e: '👫', ti: 0 }, { w: '편지', e: '✉️', ti: 0 },
+      { w: '반지', e: '💍', ti: 0 }, { w: '안경', e: '👓', ti: 0 }, { w: '수건', e: '🧻', ti: 1 }, { w: '연필', e: '✏️', ti: 0 }
+    ],
+    'ㅇ': [
+      { w: '공', e: '⚽', ti: 0 }, { w: '방', e: '🏠', ti: 0 }, { w: '종', e: '🔔', ti: 0 }, { w: '강', e: '🏞️', ti: 0 },
+      { w: '가방', e: '🎒', ti: 1 }, { w: '사탕', e: '🍬', ti: 1 }, { w: '강아지', e: '🐶', ti: 0 }, { w: '고양이', e: '🐱', ti: 1 },
+      { w: '풍선', e: '🎈', ti: 0 }, { w: '공룡', e: '🦕', ti: 0 }, { w: '인형', e: '🧸', ti: 1 }, { w: '양말', e: '🧦', ti: 0 }
+    ],
+    'ㄹ': [
+      { w: '달', e: '🌙', ti: 0 }, { w: '별', e: '⭐', ti: 0 }, { w: '물', e: '💧', ti: 0 }, { w: '발', e: '🦶', ti: 0 },
+      { w: '하늘', e: '🌌', ti: 1 }, { w: '거울', e: '🪞', ti: 1 }, { w: '겨울', e: '❄️', ti: 1 }, { w: '가을', e: '🍁', ti: 1 },
+      { w: '딸기', e: '🍓', ti: 0 }, { w: '꿀벌', e: '🐝', ti: 1 }, { w: '교실', e: '🏫', ti: 1 }, { w: '연필', e: '✏️', ti: 1 }
+    ],
+    'ㄱ': [
+      { w: '국', e: '🥣', ti: 0 }, { w: '책', e: '📖', ti: 0 }, { w: '목', e: '🧣', ti: 0 }, { w: '떡', e: '🍡', ti: 0 },
+      { w: '수박', e: '🍉', ti: 1 }, { w: '학교', e: '🏫', ti: 0 }, { w: '국수', e: '🍜', ti: 0 }, { w: '악어', e: '🐊', ti: 0 },
+      { w: '박수', e: '👏', ti: 0 }, { w: '식탁', e: '🍽️', ti: 1 }, { w: '가족', e: '👨‍👩‍👧', ti: 1 }, { w: '음악', e: '🎵', ti: 1 }
+    ],
+    'ㅂ': [
+      { w: '집', e: '🏠', ti: 0 }, { w: '입', e: '👄', ti: 0 }, { w: '밥', e: '🍚', ti: 0 }, { w: '컵', e: '🥤', ti: 0 },
+      { w: '김밥', e: '🍙', ti: 1 }, { w: '장갑', e: '🧤', ti: 1 }, { w: '지갑', e: '👛', ti: 1 }, { w: '접시', e: '🍽️', ti: 0 },
+      { w: '수업', e: '📚', ti: 1 }, { w: '입술', e: '👄', ti: 0 }, { w: '답장', e: '💌', ti: 0 }, { w: '잡채', e: '🥢', ti: 0 }
+    ],
+    'ㄷ': [
+      { w: '닫다', e: '🚪', ti: 0 }, { w: '받다', e: '🎁', ti: 0 }, { w: '믿다', e: '🤝', ti: 0 }, { w: '걷다', e: '🚶', ti: 0 },
+      { w: '듣다', e: '👂', ti: 0 }, { w: '돋보기', e: '🔍', ti: 0 }, { w: '숟가락', e: '🥄', ti: 0 }, { w: '얻다', e: '🌟', ti: 0 },
+      { w: '묻다', e: '❓', ti: 0 }, { w: '뻗다', e: '🙆', ti: 0 }, { w: '뜯다', e: '📦', ti: 0 }, { w: '싣다', e: '🚚', ti: 0 }
+    ]
+  };
+
+  /* 9단계: 대표음 같은 받침 & 기초 겹받침 */
+  const STAGE9_WORDS = {
+    d_rep: [
+      { w: '옷', e: '👕', sound: '[옫]', ti: 0 }, { w: '빗', e: '🪮', sound: '[빋]', ti: 0 }, { w: '버섯', e: '🍄', sound: '[버섣]', ti: 1 },
+      { w: '낮', e: '☀️', sound: '[낟]', ti: 0 }, { w: '꽃', e: '🌸', sound: '[꼳]', ti: 0 }, { w: '빛', e: '✨', sound: '[빋]', ti: 0 },
+      { w: '밭', e: '🌱', sound: '[받]', ti: 0 }, { w: '솥', e: '🍲', sound: '[솓]', ti: 0 }, { w: '그릇', e: '🥣', sound: '[그륻]', ti: 1 }
+    ],
+    gb_rep: [
+      { w: '부엌', e: '🍳', sound: '[부억]', ti: 1 }, { w: '밖', e: '🌳', sound: '[박]', ti: 0 }, { w: '깎다', e: '✏️', sound: '[깍따]', ti: 0 },
+      { w: '잎', e: '🍃', sound: '[입]', ti: 0 }, { w: '숲', e: '🌲', sound: '[숩]', ti: 0 }, { w: '무릎', e: '🦵', sound: '[무릅]', ti: 1 },
+      { w: '앞', e: '⬆️', sound: '[압]', ti: 0 }, { w: '옆', e: '➡️', sound: '[엽]', ti: 0 }
+    ],
+    double: [
+      { w: '닭', e: '🐓', sound: '[닥]', ti: 0 }, { w: '흙', e: '🪴', sound: '[흑]', ti: 0 }, { w: '값', e: '🏷️', sound: '[갑]', ti: 0 },
+      { w: '삶', e: '🌱', sound: '[삼]', ti: 0 }, { w: '여덟', e: '8️⃣', sound: '[여덜]', ti: 1 }, { w: '앉다', e: '🪑', sound: '[안따]', ti: 0 },
+      { w: '많다', e: '📦', sound: '[만타]', ti: 0 }, { w: '넓다', e: '🏟️', sound: '[널따]', ti: 0 }
+    ]
+  };
+
+  /* 10단계: 짧은 문장 DB */
+  const SENTENCES_DB = {
+    cv: [
+      { text: '나비가 나무로 가요.', blank: '나비', e: '🦋' },
+      { text: '아기가 우유를 마셔요.', blank: '우유', e: '🥛' },
+      { text: '사자가 고기를 먹어요.', blank: '사자', e: '🦁' },
+      { text: '오리가 호수로 가요.', blank: '오리', e: '🦆' },
+      { text: '바다에 고래가 살아요.', blank: '바다', e: '🐳' },
+      { text: '하마가 포도를 좋아해요.', blank: '포도', e: '🍇' },
+      { text: '여우가 모자를 써요.', blank: '모자', e: '🦊' },
+      { text: '기차가 다리로 지나가요.', blank: '기차', e: '🚂' }
+    ],
+    batchim: [
+      { text: '엄마와 김밥을 먹어요.', blank: '김밥', e: '🍙' },
+      { text: '강아지가 공을 굴려요.', blank: '강아지', e: '🐶' },
+      { text: '가을 하늘에 달님이 떠요.', blank: '하늘', e: '🌙' },
+      { text: '수박을 가족과 나눠요.', blank: '수박', e: '🍉' },
+      { text: '장갑을 끼고 눈사람을 만들어요.', blank: '장갑', e: '⛄' },
+      { text: '아침 바람이 시원해요.', blank: '바람', e: '💨' },
+      { text: '친구에게 편지를 써요.', blank: '편지', e: '✉️' },
+      { text: '연필로 그림을 그려요.', blank: '연필', e: '✏️' }
+    ]
+  };
+
+  /* 무의미 단어 필터 (부적절어·비속어 제외) */
+  const BAD_WORDS = new Set(['병신','개새','미친','지랄','염병','시발','씨발','존나','닥쳐','꺼져','호로','자지','보지','섹스','바보','멍청','새끼','년','놈','씹','좆','썅']);
+  const BAD_SYL = new Set(['씹','썅','좆','죶','좃','병','신','개','새','끼','년','놈','섹']);
+
+  /* ================= 3. 전역 상태 ================= */
+  const state = {
+    mode: 'print',         // 'print' | 'tablet'
+    stage: 6,              // 1..10
+    target: 'ㅁ',
+    vowelSet: 6,           // 6 | 10 (Stage 2,3)
+    help: 'high',          // 'high' | 'medium' | 'none'
+    density: 12,           // 8 | 12 | 16
+    pack: 'single',        // 'single' | 'master3' | 'workbook' | 'repeat5'
+    colorSignal: true,
+    school: '가덕초등학교 2학년 1반',
+    student: '',
+    pages: [],
+    tablet: {
+      subTab: 'trace',     // 'trace' | 'quiz' | 'lab'
+      rate: 0.7,
+      traceIdx: 0,
+      showGhost: true,
+      penColor: '#0f172a',
+      quizScore: 0,
+      quizStreak: 0,
+      quizAnswered: false,
+      quizCurrent: null,
+      labCho: 'ㄱ',
+      labJung: 'ㅏ',
+      labJong: ''
+    }
+  };
+
+  /* ================= 4. 유틸리티 & TTS ================= */
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function fillPool(pool, count) {
+    if (!pool.length) return [];
+    let out = [];
+    while (out.length < count) out = out.concat(shuffle(pool));
+    return out.slice(0, count);
+  }
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+  function speak(text) {
+    if (!('speechSynthesis' in window)) {
+      showToast('이 기기는 음성 합성을 지원하지 않아요. 화면을 보며 함께 읽어보세요!');
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ko-KR';
+      u.rate = state.tablet.rate;
+      u.pitch = 1.05;
+      window.speechSynthesis.speak(u);
+    } catch (e) {
+      showToast('소리 재생을 준비하지 못했습니다.');
+    }
+  }
+
+  function getConsonantsByTarget(t) {
+    if (t === 'g1') return ['ㄱ','ㄴ','ㄷ','ㄹ'];
+    if (t === 'g2') return ['ㅁ','ㅂ','ㅅ','ㅇ'];
+    if (t === 'g3') return ['ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+    if (t === 'all') return BASIC_CONSONANTS;
+    return [t];
+  }
+
+  function getHelpLabel(h) {
+    return h === 'high' ? '도움 많음' : (h === 'medium' ? '도움 보통' : '도움 없음');
+  }
+
+  /* ================= 5. 단계별 문제 데이터 생성기 ================= */
+  function generateItems(stage, target, count, modeOverride = null) {
+    const vowels = state.vowelSet === 10 ? VOWELS_10 : VOWELS_6;
+
+    if (stage === 1) {
+      const pool = target === 'v' ? VOWELS_10 : (target === 'c' ? BASIC_CONSONANTS : [...VOWELS_6, ...BASIC_CONSONANTS]);
+      return fillPool(pool.map(ch => ({ kind: 'jamo', text: ch, say: ch })), count);
+    }
+
+    if (stage === 2) {
+      const chos = getConsonantsByTarget(target);
+      const pool = [];
+      chos.forEach(c => vowels.forEach(v => {
+        const syl = compose(c, v, '');
+        if (syl) pool.push({ kind: 'cv', cho: c, jung: v, text: syl, say: syl });
+      }));
+      return fillPool(pool, count);
+    }
+
+    if (stage === 3) {
+      const chos = getConsonantsByTarget(target);
+      let matched = CV_WORDS.filter(x => chos.includes(x.c));
+      if (matched.length < 4) matched = CV_WORDS;
+      return fillPool(matched.map(x => ({ kind: 'word', text: x.w, emoji: x.e, hi: 0, say: x.w })), count);
+    }
+
+    if (stage === 4) {
+      let pool = [];
+      if (target === 'all') Object.values(STAGE4_SETS).forEach(arr => { pool = pool.concat(arr); });
+      else pool = STAGE4_SETS[target] || STAGE4_SETS.g;
+      return fillPool(pool.map(x => ({ kind: 'triplet', trip: x.trip, text: x.w, emoji: x.e, say: x.trip.join(', ') + ', ' + x.w })), count);
+    }
+
+    if (stage === 5) {
+      let pool = [];
+      if (target === 'all') Object.values(STAGE5_WORDS).forEach(arr => { pool = pool.concat(arr); });
+      else pool = STAGE5_WORDS[target] || STAGE5_WORDS.ae;
+      return fillPool(pool.map(x => ({ kind: 'word', text: x.w, emoji: x.e, hi: x.hl, say: x.w })), count);
+    }
+
+    if (stage === 6) {
+      const bList = target === 'all' ? REP_BATCHIMS : [target];
+      const choPool = ['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅎ'];
+      const used = new Set();
+      const items = [];
+      for (let tries = 0; tries < 200 && items.length < count; tries++) {
+        const b = pick(bList);
+        const c = pick(choPool);
+        const v = pick(VOWELS_6);
+        const base = compose(c, v, '');
+        const full = compose(c, v, b);
+        if (full && !BAD_SYL.has(full) && !used.has(full)) {
+          used.add(full);
+          const isDecomp = modeOverride === 'decomp' ? true : (items.length % 3 === 2);
+          items.push({ kind: 'batchim_asm', base, batchim: b, text: full, isDecomp, say: full });
+        }
+      }
+      return items;
+    }
+
+    if (stage === 7) {
+      const bList = target === 'all' ? REP_BATCHIMS : [target];
+      let pool = [];
+      bList.forEach(b => {
+        (BATCHIM_WORDS[b] || []).forEach(x => {
+          const ch = x.w[x.ti];
+          const d = decompose(ch);
+          pool.push({ kind: 'twin_word', text: x.w, emoji: x.e, ti: x.ti, twinBase: d ? d.base : ch, twinFull: ch, batchim: b, say: x.w });
+        });
+      });
+      return fillPool(pool, count);
+    }
+
+    if (stage === 8) {
+      const bList = target === 'all' ? REP_BATCHIMS : [target];
+      const choPool = ['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅎ'];
+      const used = new Set();
+      const items = [];
+      for (let tries = 0; tries < 260 && items.length < count; tries++) {
+        const b = pick(bList);
+        const twoSyl = items.length >= Math.floor(count / 2);
+        let word = '';
+        if (!twoSyl) {
+          word = compose(pick(choPool), pick(VOWELS_6), b);
+        } else {
+          const s1 = compose(pick(choPool), pick(VOWELS_6), b);
+          const s2 = compose(pick(choPool), pick(VOWELS_6), Math.random() < 0.5 ? '' : b);
+          word = s1 + s2;
+        }
+        if (word && !BAD_WORDS.has(word) && ![...word].some(ch => BAD_SYL.has(ch)) && !used.has(word)) {
+          used.add(word);
+          items.push({ kind: 'nonsense', text: word, batchim: b, say: word });
+        }
+      }
+      return items;
+    }
+
+    if (stage === 9) {
+      let pool = [];
+      if (target === 'all') Object.values(STAGE9_WORDS).forEach(arr => { pool = pool.concat(arr); });
+      else pool = STAGE9_WORDS[target] || STAGE9_WORDS.d_rep;
+      return fillPool(pool.map(x => ({ kind: 'sound_word', text: x.w, emoji: x.e, sound: x.sound, ti: x.ti, say: x.w })), count);
+    }
+
+    if (stage === 10) {
+      let pool = [];
+      if (target === 'cv') pool = SENTENCES_DB.cv;
+      else if (target === 'batchim') pool = SENTENCES_DB.batchim;
+      else pool = [...SENTENCES_DB.cv, ...SENTENCES_DB.batchim];
+      return fillPool(pool.map(x => ({ kind: 'sentence', text: x.text, blank: x.blank, emoji: x.e, say: x.text })), Math.min(count, 6));
+    }
+
+    return [];
+  }
+
+  function buildAllPages() {
+    const st = STAGES[state.stage];
+    if (!st.targets.some(t => t.id === state.target)) {
+      state.target = st.targets[0].id;
+    }
+
+    const cnt = state.stage === 10 ? Math.min(state.density, 6) : state.density;
+    const pages = [];
+
+    if (state.pack === 'single') {
+      pages.push({
+        type: 'sheet',
+        tag: getHelpLabel(state.help),
+        help: state.help,
+        subtitle: st.title,
+        items: generateItems(state.stage, state.target, cnt)
+      });
+    } else if (state.pack === 'master3') {
+      ['high', 'medium', 'none'].forEach((h, i) => {
+        pages.push({
+          type: 'sheet',
+          tag: `마스터 ${i + 1}/3 · ${getHelpLabel(h)}`,
+          help: h,
+          subtitle: st.title,
+          items: generateItems(state.stage, state.target, cnt)
+        });
+      });
+    } else if (state.pack === 'workbook') {
+      const targetObj = st.targets.find(t => t.id === state.target);
+      pages.push({
+        type: 'cover',
+        stageName: `${state.stage}단계 · ${st.name}`,
+        targetLabel: targetObj ? targetObj.label : ''
+      });
+      // 4쪽 종합 미니 워크북
+      pages.push({
+        type: 'sheet',
+        tag: '워크북 1/4쪽 · 원리 알아보기 (도움 많음)',
+        help: 'high',
+        subtitle: `${st.title} — ① 원리 익히기`,
+        items: generateItems(state.stage, state.target, cnt)
+      });
+      pages.push({
+        type: 'sheet',
+        tag: '워크북 2/4쪽 · 십자선 따라 쓰기 (도움 많음)',
+        help: 'high',
+        subtitle: `${st.title} — ② 바르게 따라 쓰기`,
+        items: generateItems(state.stage, state.target, cnt)
+      });
+      pages.push({
+        type: 'sheet',
+        tag: '워크북 3/4쪽 · 빈칸 채우기 적용 (도움 보통)',
+        help: 'medium',
+        subtitle: `${st.title} — ③ 빈칸 완성하기`,
+        items: generateItems(state.stage, state.target, cnt)
+      });
+      pages.push({
+        type: 'sheet',
+        tag: '워크북 4/4쪽 · 스스로 해독 확인 (도움 없음)',
+        help: 'none',
+        subtitle: `${st.title} — ④ 스스로 해독 챌린지`,
+        items: generateItems(state.stage, state.target, cnt)
+      });
+    } else {
+      for (let i = 1; i <= 5; i++) {
+        pages.push({
+          type: 'sheet',
+          tag: `반복 ${i}/5 · ${getHelpLabel(state.help)}`,
+          help: state.help,
+          subtitle: st.title,
+          items: generateItems(state.stage, state.target, cnt)
+        });
+      }
+    }
+
+    state.pages = pages;
+    state.tablet.traceIdx = 0;
+    state.tablet.quizAnswered = false;
+    state.tablet.quizCurrent = null;
+    renderAll();
+  }
+
+  /* ================= 6. A4 학습지 카드 렌더러 ================= */
+  function writeBoxHtml(ch, mode = 'blank', size = '') {
+    // mode: 'ghost' | 'solid' | 'blank'
+    if (ch === ' ') return `<span class="write-box ${size} space-box"></span>`;
+    let inner = '';
+    if (mode === 'ghost') inner = `<span class="ghost-char">${ch}</span>`;
+    else if (mode === 'solid') inner = `<span class="solid-char">${ch}</span>`;
+    return `<span class="write-box ${size}">${inner}</span>`;
+  }
+
+  function renderCard(item, idx, help) {
+    const num = idx + 1;
+
+    if (item.kind === 'jamo') {
+      const boxes = help === 'high'
+        ? writeBoxHtml(item.text, 'ghost') + writeBoxHtml(item.text, 'ghost') + writeBoxHtml(item.text, 'blank')
+        : (help === 'medium'
+          ? writeBoxHtml(item.text, 'ghost') + writeBoxHtml(item.text, 'blank') + writeBoxHtml(item.text, 'blank')
+          : writeBoxHtml(item.text, 'blank') + writeBoxHtml(item.text, 'blank') + writeBoxHtml(item.text, 'blank'));
+      return `<div class="q-card">
+        <div class="q-top">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="q-num">${num}</span>
+            <span class="big-char">${item.text}</span>
+          </div>
+          <div class="write-row">${boxes}</div>
+        </div>
+      </div>`;
+    }
+
+    if (item.kind === 'cv') {
+      const eq = `<span class="jamo-chip jamo-cho">${item.cho}</span><span class="jamo-eq">+</span><span class="jamo-chip jamo-jung">${item.jung}</span><span class="jamo-eq">=</span>`;
+      const boxes = help === 'high'
+        ? writeBoxHtml(item.text, 'ghost') + writeBoxHtml(item.text, 'blank')
+        : writeBoxHtml(item.text, 'blank') + writeBoxHtml(item.text, 'blank');
+      return `<div class="q-card">
+        <div class="q-top">
+          <div style="display:flex;align-items:center;gap:5px;">
+            <span class="q-num">${num}</span>
+            ${eq}
+          </div>
+          <div class="write-row">${boxes}</div>
+        </div>
+      </div>`;
+    }
+
+    if (item.kind === 'word' || item.kind === 'sound_word') {
+      const chars = [...item.text];
+      const boxes = chars.map((ch, i) => {
+        if (help === 'high') return writeBoxHtml(ch, 'ghost', 'sm');
+        if (help === 'medium') return writeBoxHtml(ch, i === (item.ti ?? item.hi ?? 0) ? 'blank' : 'solid', 'sm');
+        return writeBoxHtml(ch, 'blank', 'sm');
+      }).join('');
+      const soundTag = item.sound ? `<span class="sound-cue">소리 ${item.sound}</span>` : '';
+      return `<div class="q-card">
+        <div class="q-top">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="q-num">${num}</span>
+            <span class="emoji-cue">${item.emoji || '📝'}</span>
+            ${help !== 'none' ? `<span style="font-size:1.15rem;font-weight:900;">${item.text}</span>` : ''}
+            ${soundTag}
+          </div>
+        </div>
+        <div class="write-row" style="justify-content:flex-end;">${boxes}</div>
+      </div>`;
+    }
+
+    if (item.kind === 'triplet') {
+      const boxes = item.trip.map((ch, i) => {
+        if (help === 'high') return writeBoxHtml(ch, 'ghost', 'sm');
+        if (help === 'medium') return writeBoxHtml(ch, i === item.trip.length - 1 ? 'blank' : 'solid', 'sm');
+        return writeBoxHtml(ch, 'blank', 'sm');
+      }).join('');
+      return `<div class="q-card">
+        <div class="q-top">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="q-num">${num}</span>
+            <span style="font-size:1.15rem;font-weight:900;letter-spacing:0.06em;">${item.trip.join(' · ')}</span>
+          </div>
+          <span style="font-size:0.86rem;font-weight:800;">${item.emoji} ${item.text}</span>
+        </div>
+        <div class="write-row" style="justify-content:center;">${boxes}</div>
+      </div>`;
+    }
+
+    if (item.kind === 'batchim_asm') {
+      const bBox = help === 'high' ? writeBoxHtml(item.text, 'ghost') : writeBoxHtml(item.text, 'blank');
+      const eq = item.isDecomp && help !== 'high'
+        ? `<span class="big-char">${item.text}</span><span class="jamo-eq">=</span><span class="jamo-chip jamo-cho">${item.base}</span><span class="jamo-eq">+</span>${writeBoxHtml(item.batchim, 'blank', 'sm')}`
+        : `<span class="jamo-chip jamo-cho">${item.base}</span><span class="jamo-eq">+</span><span class="jamo-chip jamo-jong">${item.batchim}</span><span class="jamo-eq">=</span>${bBox}`;
+      const extra = help === 'high' ? `<div style="display:flex;gap:4px;align-items:center;margin-left:26px;">${renderJamoChips(item.text)}</div>` : '';
+      return `<div class="q-card">
+        <div class="q-top">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="q-num">${num}</span>
+            ${eq}
+          </div>
+        </div>
+        ${extra}
+      </div>`;
+    }
+
+    if (item.kind === 'twin_word') {
+      const chars = [...item.text];
+      const boxes = chars.map((ch, i) => {
+        if (help === 'high') return writeBoxHtml(ch, 'ghost', 'sm');
+        if (help === 'medium') return writeBoxHtml(ch, i === item.ti ? 'blank' : 'solid', 'sm');
+        return writeBoxHtml(ch, 'blank', 'sm');
+      }).join('');
+      const twin = `<span style="font-size:0.84rem;font-weight:900;background:#f1f5f9;padding:2px 7px;border-radius:6px;">${item.twinBase} ↔ <span style="color:var(--jong);">${item.twinFull}</span></span>`;
+      return `<div class="q-card">
+        <div class="q-top">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="q-num">${num}</span>
+            <span class="emoji-cue">${item.emoji}</span>
+            ${help !== 'none' ? twin : ''}
+          </div>
+          <div class="write-row">${boxes}</div>
+        </div>
+      </div>`;
+    }
+
+    if (item.kind === 'nonsense') {
+      const chars = [...item.text];
+      const boxes = chars.map(ch => writeBoxHtml(ch, help === 'high' ? 'ghost' : 'blank', 'sm')).join('');
+      const chips = help === 'high' ? `<div style="display:flex;gap:3px;align-items:center;flex-wrap:wrap;">${renderJamoChips(chars[0])}</div>` : '';
+      return `<div class="q-card">
+        <div class="q-top">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="q-num">${num}</span>
+            <span class="big-char" style="letter-spacing:0.06em;">${item.text}</span>
+          </div>
+          <div class="check-circle-row">
+            <span>3번 읽기</span>
+            <span class="mini-star-box">1</span><span class="mini-star-box">2</span><span class="mini-star-box">3</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          ${chips}
+          <div class="write-row">${boxes}</div>
+        </div>
+      </div>`;
+    }
+
+    if (item.kind === 'sentence') {
+      const blankStart = item.text.indexOf(item.blank);
+      const blankEnd = blankStart + item.blank.length;
+      const boxes = [...item.text].map((ch, i) => {
+        if (ch === ' ') return writeBoxHtml(' ', 'blank', 'sm');
+        if (help === 'high') return writeBoxHtml(ch, 'ghost', 'sm');
+        if (help === 'medium') {
+          const isBlank = i >= blankStart && i < blankEnd;
+          return writeBoxHtml(ch, isBlank ? 'blank' : 'solid', 'sm');
+        }
+        return writeBoxHtml(ch, 'blank', 'sm');
+      }).join('');
+      return `<div class="q-card">
+        <div class="q-top">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="q-num">${num}</span>
+            <span class="emoji-cue">${item.emoji}</span>
+            <span style="font-size:1.05rem;font-weight:900;">${help === 'none' ? '소리 내어 듣고(또는 보고) 바르게 써 보세요.' : item.text}</span>
+          </div>
+        </div>
+        <div class="write-row" style="margin-top:4px;">${boxes}</div>
+      </div>`;
+    }
+
+    return '';
+  }
+
+  function renderPrintArea() {
+    const container = document.getElementById('print-area');
+    const st = STAGES[state.stage];
+    const studentName = state.student.trim() || '&nbsp;';
+    const colsCls = state.stage === 10 ? 'cols-1' : (state.density === 16 ? 'cols-3' : '');
+
+    container.innerHTML = state.pages.map(pg => {
+      if (pg.type === 'cover') {
+        return `<section class="a4-page cover-page">
+          <div class="cover-inner">
+            <div>
+              <div class="cover-ribbon">한글 해득 징검다리 나만의 미니 워크북</div>
+              <h1 class="cover-title">${state.student.trim() ? `${state.student.trim()}의 한글 워크북` : '나의 한글 징검다리 워크북'}</h1>
+              <p style="font-size:1.02rem;font-weight:700;color:#475569;margin:0;">한 걸음씩 차근차근 읽고 쓰면 누구나 한글 박사!</p>
+            </div>
+
+            <div class="cover-target-box">
+              <div style="font-size:0.9rem;font-weight:800;color:#475569;">이번 워크북 학습 목표</div>
+              <div style="font-size:1.5rem;font-weight:900;color:#0f172a;margin-top:4px;">${pg.stageName}</div>
+              <div style="font-size:1.05rem;font-weight:900;color:var(--cho);margin-top:4px;">🎯 ${pg.targetLabel}</div>
+            </div>
+
+            <div style="width:100%;">
+              <div style="font-size:0.95rem;font-weight:900;margin-bottom:6px;">⭐ 다 풀고 나면 별을 색칠해 보세요!</div>
+              <div class="cover-stars-grid" style="margin:0 auto;">
+                <div class="cover-star-card"><div class="cover-star-icon">★</div><div style="font-size:0.78rem;font-weight:800;">1쪽 원리</div></div>
+                <div class="cover-star-card"><div class="cover-star-icon">★</div><div style="font-size:0.78rem;font-weight:800;">2쪽 쓰기</div></div>
+                <div class="cover-star-card"><div class="cover-star-icon">★</div><div style="font-size:0.78rem;font-weight:800;">3쪽 적용</div></div>
+                <div class="cover-star-card"><div class="cover-star-icon">★</div><div style="font-size:0.78rem;font-weight:800;">4쪽 챌린지</div></div>
+              </div>
+            </div>
+
+            <div class="cover-meta-box">
+              <div>학교 · 반 : ${state.school || '가덕초등학교 2학년 1반'}</div>
+              <div>이 름 : <span style="display:inline-block;min-width:140px;border-bottom:2px solid #111;">${studentName}</span></div>
+              <div>시작한 날 : 2026년 &nbsp;&nbsp;&nbsp;&nbsp;월 &nbsp;&nbsp;&nbsp;&nbsp;일</div>
+            </div>
+          </div>
+        </section>`;
+      }
+
+      const cards = pg.items.map((item, idx) => renderCard(item, idx, pg.help)).join('');
+      return `<section class="a4-page density-${state.density}">
+        <div class="ws-header">
+          <div class="ws-header-top">
+            <div>
+              <span class="ws-badge">${state.stage}단계 · ${st.name}</span>
+              <span class="ws-page-tag">${pg.tag}</span>
+            </div>
+            <div>${state.school || '가덕초등학교 2학년 1반'}</div>
+          </div>
+          <div class="ws-title-row">
+            <h2 class="ws-title">${pg.subtitle}</h2>
+            <div class="ws-meta">
+              <div>날짜: <span class="ws-meta-line"></span></div>
+              <div>이름: <span class="ws-meta-line">${studentName}</span></div>
+            </div>
+          </div>
+          <div class="ws-guide">💡 ${st.guide[pg.help]}</div>
+        </div>
+        <div class="ws-body">
+          <div class="problem-grid ${colsCls}">${cards}</div>
+        </div>
+        <footer class="ws-footer">
+          <span>천천히 소리 내어 읽으며 쓰면 한글 실력이 쑥쑥! ⭐</span>
+          <span>한글 해득 징검다리 v1.0</span>
+        </footer>
+      </section>`;
+    }).join('');
+  }
+
+  /* ================= 7. 태블릿 직접 풀이 모드 ================= */
+  function getTabletItems() {
+    const sheet = state.pages.find(p => p.type === 'sheet');
+    return sheet ? sheet.items : [];
+  }
+
+  function setupTraceCanvas() {
+    const canvas = document.getElementById('trace-canvas');
+    if (!canvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = 300 * dpr;
+    canvas.height = 300 * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 11;
+
+    let drawing = false;
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+    canvas.onpointerdown = (e) => {
+      e.preventDefault();
+      canvas.setPointerCapture(e.pointerId);
+      drawing = true;
+      const p = getPos(e);
+      ctx.strokeStyle = state.tablet.penColor;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    };
+    canvas.onpointermove = (e) => {
+      if (!drawing) return;
+      e.preventDefault();
+      const p = getPos(e);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    };
+    canvas.onpointerup = () => { drawing = false; };
+    canvas.onpointercancel = () => { drawing = false; };
+  }
+
+  function makeQuizQuestion() {
+    const items = getTabletItems();
+    if (!items.length) return null;
+    const ansItem = pick(items);
+    const distractors = shuffle(items.filter(x => x.text !== ansItem.text)).slice(0, 3);
+    const options = shuffle([ansItem, ...distractors]);
+    return { ans: ansItem, options, picked: null };
+  }
+
+  function renderTabletArea() {
+    const container = document.getElementById('tablet-area');
+    const items = getTabletItems();
+    const tb = state.tablet;
+
+    let bodyHtml = '';
+
+    if (tb.subTab === 'trace') {
+      const item = items[tb.traceIdx] || items[0] || { text: '가', say: '가' };
+      const firstChar = [...item.text][0] || '가';
+      bodyHtml = `<div class="tb-panel">
+        <div class="canvas-stage">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;">
+            <span style="font-size:0.9rem;font-weight:900;color:#475569;">${tb.traceIdx + 1} / ${items.length}</span>
+            <span style="font-size:1.5rem;font-weight:900;">${item.emoji || ''} ${item.text}</span>
+            <button type="button" class="btn-action btn-refresh" id="tb-say-trace" style="padding:7px 13px;">🔊 소리 듣기</button>
+          </div>
+          <div style="display:flex;gap:5px;align-items:center;">${renderJamoChips(firstChar)}</div>
+          <div class="canvas-box-wrap">
+            ${tb.showGhost ? `<div class="canvas-ghost">${firstChar}</div>` : ''}
+            <canvas id="trace-canvas"></canvas>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;">
+            <button type="button" class="pen-dot ${tb.penColor === '#0f172a' ? 'active' : ''}" data-pen="#0f172a" style="background:#0f172a;" title="검정"></button>
+            <button type="button" class="pen-dot ${tb.penColor === '#2563eb' ? 'active' : ''}" data-pen="#2563eb" style="background:#2563eb;" title="파랑"></button>
+            <button type="button" class="pen-dot ${tb.penColor === '#dc2626' ? 'active' : ''}" data-pen="#dc2626" style="background:#dc2626;" title="빨강"></button>
+            <button type="button" class="pill ${tb.showGhost ? 'active' : ''}" id="tb-toggle-ghost">👀 연한 글씨</button>
+            <button type="button" class="pill" id="tb-clear-canvas">🧹 지우기</button>
+            <button type="button" class="pill" id="tb-prev-trace">⬅ 이전</button>
+            <button type="button" class="pill active" id="tb-next-trace">다음 ➡</button>
+          </div>
+        </div>
+      </div>`;
+    } else if (tb.subTab === 'quiz') {
+      if (!tb.quizCurrent) tb.quizCurrent = makeQuizQuestion();
+      const q = tb.quizCurrent;
+      bodyHtml = `<div class="tb-panel" style="text-align:center;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-weight:900;">
+          <span>점수: <span style="color:#2563eb;">${tb.quizScore}점</span></span>
+          <span>연속 정답: <span style="color:#059669;">🔥 ${tb.quizStreak}</span></span>
+        </div>
+        <button type="button" class="btn-action btn-refresh" id="tb-quiz-play" style="font-size:1.15rem;padding:14px 28px;border-radius:14px;">
+          🔊 소리 듣고 알맞은 글자 찾기
+        </button>
+        <div class="quiz-grid">
+          ${q.options.map((opt, idx) => {
+            let cls = '';
+            if (tb.quizAnswered) {
+              if (opt.text === q.ans.text) cls = 'correct';
+              else if (q.picked === idx) cls = 'wrong';
+            }
+            return `<button type="button" class="quiz-opt-btn ${cls}" data-quiz-idx="${idx}">${opt.text}</button>`;
+          }).join('')}
+        </div>
+        ${tb.quizAnswered ? `<div style="margin-top:16px;"><button type="button" class="btn-action btn-print" id="tb-quiz-next">다음 문제 ➡</button></div>` : ''}
+      </div>`;
+    } else {
+      // 자모 합체 실험실
+      const assembled = compose(tb.labCho, tb.labJung, tb.labJong);
+      bodyHtml = `<div class="tb-panel">
+        <div class="lab-result">
+          <div class="lab-big-char">${assembled}</div>
+          <div style="display:flex;gap:6px;align-items:center;margin:10px 0;">${renderJamoChips(assembled)}</div>
+          <button type="button" class="btn-action btn-refresh" id="tb-lab-say">🔊 "${assembled}" 소리 듣기</button>
+        </div>
+        <div class="lab-picker-row">
+          <div style="font-size:0.82rem;font-weight:900;color:var(--cho);">1. 자음 (초성) 고르기</div>
+          <div class="lab-keys">
+            ${BASIC_CONSONANTS.map(c => `<button type="button" class="lab-key cho ${tb.labCho === c ? 'active' : ''}" data-lab-cho="${c}">${c}</button>`).join('')}
+          </div>
+        </div>
+        <div class="lab-picker-row">
+          <div style="font-size:0.82rem;font-weight:900;color:var(--jung);">2. 모음 (중성) 고르기</div>
+          <div class="lab-keys">
+            ${VOWELS_10.map(v => `<button type="button" class="lab-key jung ${tb.labJung === v ? 'active' : ''}" data-lab-jung="${v}">${v}</button>`).join('')}
+          </div>
+        </div>
+        <div class="lab-picker-row" style="margin-bottom:0;">
+          <div style="font-size:0.82rem;font-weight:900;color:var(--jong);">3. 받침 (종성) 고르기 (선택)</div>
+          <div class="lab-keys">
+            <button type="button" class="lab-key jong ${tb.labJong === '' ? 'active' : ''}" data-lab-jong="">없음</button>
+            ${REP_BATCHIMS.map(b => `<button type="button" class="lab-key jong ${tb.labJong === b ? 'active' : ''}" data-lab-jong="${b}">${b}</button>`).join('')}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    container.innerHTML = `
+      <div class="tb-top-bar">
+        <div class="tb-subtabs">
+          <button type="button" class="tb-subtab ${tb.subTab === 'trace' ? 'active' : ''}" data-tb-tab="trace">✍️ 손가락 따라 쓰기</button>
+          <button type="button" class="tb-subtab ${tb.subTab === 'quiz' ? 'active' : ''}" data-tb-tab="quiz">🔊 소리 듣고 찾기 퀴즈</button>
+          <button type="button" class="tb-subtab ${tb.subTab === 'lab' ? 'active' : ''}" data-tb-tab="lab">🧩 자모 합체 실험실</button>
+        </div>
+        <div class="pill-group">
+          <button type="button" class="pill ${tb.rate === 0.7 ? 'active' : ''}" data-rate="0.7">🐢 천천히 0.7x</button>
+          <button type="button" class="pill ${tb.rate === 0.9 ? 'active' : ''}" data-rate="0.9">🐇 보통 0.9x</button>
+        </div>
+      </div>
+      ${bodyHtml}
+    `;
+
+    if (tb.subTab === 'trace') setupTraceCanvas();
+  }
+
+  /* ================= 8. 컨트롤 UI 동기화 ================= */
+  function syncControls() {
+    document.body.classList.toggle('bw-mode', !state.colorSignal);
+
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+
+    document.getElementById('domains-grid').innerHTML = DOMAINS.map(d => `
+      <div class="domain-card ${d.id}">
+        <div class="domain-label">${d.name}</div>
+        <div class="step-list">
+          ${d.steps.map(sId => `
+            <button type="button" class="step-btn ${state.stage === sId ? 'active' : ''}" data-stage="${sId}">
+              <span class="step-num">${sId}</span>
+              <span>${STAGES[sId].name}</span>
+            </button>`).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    const st = STAGES[state.stage];
+    document.getElementById('target-pills').innerHTML = st.targets.map(t => `
+      <button type="button" class="pill ${state.target === t.id ? 'active' : ''}" data-target="${t.id}">${t.label}</button>
+    `).join('');
+
+    const vWrap = document.getElementById('vowel-toggle-wrap');
+    if (state.stage === 2 || state.stage === 3) {
+      vWrap.style.display = 'flex';
+      vWrap.innerHTML = `
+        <button type="button" class="pill ${state.vowelSet === 6 ? 'active' : ''}" data-vset="6">기본 6모음 (ㅏㅓㅗㅜㅡㅣ)</button>
+        <button type="button" class="pill ${state.vowelSet === 10 ? 'active' : ''}" data-vset="10">기본 10모음</button>
+      `;
+    } else {
+      vWrap.style.display = 'none';
+    }
+
+    const isAutoHelp = state.pack === 'master3' || state.pack === 'workbook';
+    document.getElementById('auto-note').style.display = isAutoHelp ? 'inline-block' : 'none';
+    document.getElementById('help-pills').innerHTML = [
+      { id: 'high', label: '도움 많음 (따라 쓰기)' },
+      { id: 'medium', label: '도움 보통 (빈칸 채우기)' },
+      { id: 'none', label: '도움 없음 (스스로 쓰기)' }
+    ].map(h => `
+      <button type="button" class="pill ${state.help === h.id && !isAutoHelp ? 'active' : ''}" data-help="${h.id}" ${isAutoHelp ? 'disabled' : ''}>${h.label}</button>
+    `).join('');
+
+    document.getElementById('density-pills').innerHTML = [
+      { id: 8, label: '8문제 (큼직)' },
+      { id: 12, label: '12문제 (표준)' },
+      { id: 16, label: '16문제 (꽉 채움)' }
+    ].map(d => `
+      <button type="button" class="pill ${state.density === d.id ? 'active' : ''}" data-density="${d.id}">${d.label}</button>
+    `).join('');
+
+    document.getElementById('sel-pack').value = state.pack;
+    document.getElementById('chk-color').checked = state.colorSignal;
+
+    document.getElementById('print-area').style.display = state.mode === 'print' ? 'flex' : 'none';
+    document.getElementById('tablet-area').style.display = state.mode === 'tablet' ? 'block' : 'none';
+  }
+
+  function renderAll() {
+    syncControls();
+    if (state.mode === 'print') renderPrintArea();
+    else renderTabletArea();
+  }
+
+  /* ================= 9. 이벤트 핸들러 ================= */
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+
+    const mBtn = t.closest('[data-mode]');
+    if (mBtn) { state.mode = mBtn.dataset.mode; renderAll(); return; }
+
+    const sBtn = t.closest('[data-stage]');
+    if (sBtn) { state.stage = Number(sBtn.dataset.stage); buildAllPages(); return; }
+
+    const tBtn = t.closest('[data-target]');
+    if (tBtn) { state.target = tBtn.dataset.target; buildAllPages(); return; }
+
+    const vBtn = t.closest('[data-vset]');
+    if (vBtn) { state.vowelSet = Number(vBtn.dataset.vset); buildAllPages(); return; }
+
+    const hBtn = t.closest('[data-help]');
+    if (hBtn && !hBtn.disabled) { state.help = hBtn.dataset.help; buildAllPages(); return; }
+
+    const dBtn = t.closest('[data-density]');
+    if (dBtn) { state.density = Number(dBtn.dataset.density); buildAllPages(); return; }
+
+    // 태블릿 서브탭 & 음성 속도
+    const tbTab = t.closest('[data-tb-tab]');
+    if (tbTab) { state.tablet.subTab = tbTab.dataset.tbTab; renderTabletArea(); return; }
+
+    const rateBtn = t.closest('[data-rate]');
+    if (rateBtn) { state.tablet.rate = Number(rateBtn.dataset.rate); renderTabletArea(); return; }
+
+    // 따라 쓰기 컨트롤
+    const penBtn = t.closest('[data-pen]');
+    if (penBtn) { state.tablet.penColor = penBtn.dataset.pen; renderTabletArea(); return; }
+
+    if (t.id === 'tb-toggle-ghost') { state.tablet.showGhost = !state.tablet.showGhost; renderTabletArea(); return; }
+    if (t.id === 'tb-clear-canvas') { setupTraceCanvas(); return; }
+    if (t.id === 'tb-prev-trace') {
+      const len = getTabletItems().length || 1;
+      state.tablet.traceIdx = (state.tablet.traceIdx - 1 + len) % len;
+      renderTabletArea();
+      return;
+    }
+    if (t.id === 'tb-next-trace') {
+      const len = getTabletItems().length || 1;
+      state.tablet.traceIdx = (state.tablet.traceIdx + 1) % len;
+      renderTabletArea();
+      return;
+    }
+    if (t.id === 'tb-say-trace') {
+      const item = getTabletItems()[state.tablet.traceIdx];
+      if (item) speak(item.say);
+      return;
+    }
+
+    // 퀴즈 컨트롤
+    if (t.id === 'tb-quiz-play') {
+      if (state.tablet.quizCurrent) speak(state.tablet.quizCurrent.ans.say);
+      return;
+    }
+    const qOpt = t.closest('[data-quiz-idx]');
+    if (qOpt && !state.tablet.quizAnswered) {
+      const idx = Number(qOpt.dataset.quizIdx);
+      const q = state.tablet.quizCurrent;
+      q.picked = idx;
+      state.tablet.quizAnswered = true;
+      if (q.options[idx].text === q.ans.text) {
+        state.tablet.quizScore += 10;
+        state.tablet.quizStreak += 1;
+        showToast('정답! 참 잘했어요! ⭐');
+      } else {
+        state.tablet.quizStreak = 0;
+        showToast('다시 들어볼까요? 정답은 "' + q.ans.text + '"이에요!');
+      }
+      renderTabletArea();
+      return;
+    }
+    if (t.id === 'tb-quiz-next') {
+      state.tablet.quizAnswered = false;
+      state.tablet.quizCurrent = makeQuizQuestion();
+      renderTabletArea();
+      if (state.tablet.quizCurrent) speak(state.tablet.quizCurrent.ans.say);
+      return;
+    }
+
+    // 자모 합체 실험실
+    const lCho = t.closest('[data-lab-cho]');
+    if (lCho) {
+      state.tablet.labCho = lCho.dataset.labCho;
+      renderTabletArea();
+      speak(compose(state.tablet.labCho, state.tablet.labJung, state.tablet.labJong));
+      return;
+    }
+    const lJung = t.closest('[data-lab-jung]');
+    if (lJung) {
+      state.tablet.labJung = lJung.dataset.labJung;
+      renderTabletArea();
+      speak(compose(state.tablet.labCho, state.tablet.labJung, state.tablet.labJong));
+      return;
+    }
+    const lJong = t.closest('[data-lab-jong]');
+    if (lJong) {
+      state.tablet.labJong = lJong.dataset.labJong;
+      renderTabletArea();
+      speak(compose(state.tablet.labCho, state.tablet.labJung, state.tablet.labJong));
+      return;
+    }
+    if (t.id === 'tb-lab-say') {
+      speak(compose(state.tablet.labCho, state.tablet.labJung, state.tablet.labJong));
+      return;
+    }
+  });
+
+  document.getElementById('sel-pack').addEventListener('change', e => { state.pack = e.target.value; buildAllPages(); });
+  document.getElementById('inp-school').addEventListener('input', e => { state.school = e.target.value; if (state.mode === 'print') renderPrintArea(); });
+  document.getElementById('inp-student').addEventListener('input', e => { state.student = e.target.value; if (state.mode === 'print') renderPrintArea(); });
+  document.getElementById('chk-color').addEventListener('change', e => { state.colorSignal = e.target.checked; renderAll(); });
+  document.getElementById('btn-shuffle').addEventListener('click', () => { buildAllPages(); showToast('새 문제가 섞였습니다!'); });
+  document.getElementById('btn-print').addEventListener('click', () => {
+    if (state.mode !== 'print') { state.mode = 'print'; renderAll(); }
+    setTimeout(() => window.print(), 100);
+  });
+
+  window.onload = () => {
+    buildAllPages();
+  };
+})();
+</script>
+</body>
+</html>
