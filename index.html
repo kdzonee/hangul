@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>한글 해득 징검다리 워크북 (통합본 v1.0)</title>
+<title>한글 해득 징검다리 워크북 (통합본 v1.1)</title>
 <style>
   /* ================= 1. 디자인 토큰 & 기본 설정 ================= */
   :root {
@@ -429,6 +429,8 @@
   .density-16 .write-box { width: 40px; height: 40px; font-size: 1.55rem; }
   .density-16 .write-box.sm { width: 34px; height: 34px; font-size: 1.3rem; }
   .density-16 .big-char { font-size: 1.7rem; }
+  .density-16 .sound-pill { font-size: 0.66rem; padding: 1px 6px; }
+  .density-16 .jamo-chip { min-width: 24px; height: 24px; font-size: 0.88rem; }
 
   .q-card {
     border: 1.5px solid #334155;
@@ -542,7 +544,48 @@
   .jamo-cho { background: var(--cho-soft); color: var(--cho); border: 1.6px solid var(--cho); }
   .jamo-jung { background: var(--jung-soft); color: var(--jung); border: 1.6px solid var(--jung); }
   .jamo-jong { background: var(--jong-soft); color: var(--jong); border: 1.6px solid var(--jong); }
+  .jamo-result { background: #f8fafc; color: #0f172a; border: 1.8px solid #0f172a; }
   .jamo-eq { font-size: 0.9rem; font-weight: 900; color: #64748b; }
+
+  /* 소리 받침 징검다리 (곤 -> 고 + 은 -> 곤) */
+  .sound-pill {
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--jong-soft);
+    color: var(--jong);
+    border: 1px solid var(--jong);
+    white-space: nowrap;
+  }
+  .sound-bridge-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .tb-sound-bridge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 14px;
+    background: #fff;
+    border: 2px solid var(--border-strong);
+    font-weight: 900;
+  }
+  .tb-sound-bridge .jamo-chip {
+    min-width: 34px;
+    height: 34px;
+    font-size: 1.18rem;
+  }
+  .lab-key-sub {
+    font-size: 0.72rem;
+    font-weight: 800;
+    opacity: 0.85;
+    margin-left: 2px;
+  }
 
   .big-char {
     font-size: 2.05rem;
@@ -874,7 +917,7 @@
   <header class="control-panel no-print">
     <div class="cp-top">
       <div>
-        <h1 class="brand-title">📖 한글 해득 징검다리 워크북 <span class="brand-badge">통합본 v1.0</span></h1>
+        <h1 class="brand-title">📖 한글 해득 징검다리 워크북 <span class="brand-badge">통합본 v1.1</span></h1>
         <p class="brand-sub">원하는 자모·받침만 콕 집어 무한 반복하는 A4 워크북 &amp; 태블릿 학습 도구</p>
       </div>
       <div class="mode-switch">
@@ -969,6 +1012,17 @@
     const ji = Math.floor((code % 588) / 28);
     const ti = code % 28;
     return { cho: CHO[ci], jung: JUNG[ji], jong: JONG[ti], base: compose(CHO[ci], JUNG[ji], '') };
+  }
+
+  function getBatchimSound(b) {
+    return b ? compose('ㅇ', 'ㅡ', b) : '';
+  }
+
+  function renderSoundBridgeChips(ch) {
+    const d = decompose(ch);
+    if (!d || !d.jong) return '';
+    const sb = getBatchimSound(d.jong);
+    return `<span class="jamo-chip jamo-cho">${d.base}</span><span class="jamo-eq">+</span><span class="jamo-chip jamo-jong">${sb}</span><span class="jamo-eq">→</span><span class="jamo-chip jamo-result">${ch}</span>`;
   }
 
   function renderJamoChips(ch) {
@@ -1076,6 +1130,11 @@
         high: '받침 없는 글자 아래에 빨간 받침이 붙는 모습을 보며 읽고 따라 써 보세요.',
         medium: '글자와 받침을 합쳐서 빈칸에 쓰고, 소리 내어 읽어 보세요.',
         none: '글자와 받침을 스스로 합치거나 분해하여 빈칸에 써 보세요.'
+      },
+      soundGuide: {
+        high: '글자를 보고 "고 + 은 → 곤!"처럼 으+받침(음·은·응·을·윽·읍·읃) 소리로 이어 읽고 따라 써 보세요.',
+        medium: '"고 + 은 → 곤"처럼 소리를 합쳐 쓰거나, 글자를 보고 알맞은 으+받침(음·은·응…)을 빈칸에 써 보세요.',
+        none: '글자를 스스로 "앞글자 + 으받침 → 완성 글자"로 쪼개고 합치며 소리 내어 써 보세요.'
       }
     },
     7: {
@@ -1291,6 +1350,7 @@
     stage: 6,              // 1..10
     target: 'ㅁ',
     vowelSet: 6,           // 6 | 10 (Stage 2,3)
+    batchimMode: 'sound',  // 'sound' (곤 -> 고+은 -> 곤) | 'jamo' (고+ㄴ = 곤)
     help: 'high',          // 'high' | 'medium' | 'none'
     density: 12,           // 8 | 12 | 16
     pack: 'single',        // 'single' | 'master3' | 'workbook' | 'repeat5'
@@ -1337,12 +1397,14 @@
     clearTimeout(showToast._t);
     showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
   }
+  let speakSeqId = 0;
   function speak(text) {
     if (!('speechSynthesis' in window)) {
       showToast('이 기기는 음성 합성을 지원하지 않아요. 화면을 보며 함께 읽어보세요!');
       return;
     }
     try {
+      speakSeqId += 1;
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'ko-KR';
@@ -1352,6 +1414,43 @@
     } catch (e) {
       showToast('소리 재생을 준비하지 못했습니다.');
     }
+  }
+
+  function speakSequence(parts, gapMs = 220) {
+    if (!('speechSynthesis' in window)) {
+      showToast('이 기기는 음성 합성을 지원하지 않아요. 화면을 보며 함께 읽어보세요!');
+      return;
+    }
+    const clean = parts.filter(Boolean);
+    if (!clean.length) return;
+    try {
+      const mySeq = ++speakSeqId;
+      window.speechSynthesis.cancel();
+      let idx = 0;
+      function next() {
+        if (mySeq !== speakSeqId || idx >= clean.length) return;
+        const u = new SpeechSynthesisUtterance(clean[idx]);
+        u.lang = 'ko-KR';
+        u.rate = state.tablet.rate;
+        u.pitch = 1.05;
+        idx += 1;
+        u.onend = () => {
+          if (mySeq === speakSeqId && idx < clean.length) {
+            setTimeout(next, gapMs);
+          }
+        };
+        window.speechSynthesis.speak(u);
+      }
+      next();
+    } catch (e) {
+      showToast('소리 재생을 준비하지 못했습니다.');
+    }
+  }
+
+  function getSplitSpeechParts(ch) {
+    const d = decompose(ch);
+    if (!d || !d.jong) return [ch];
+    return [d.base, getBatchimSound(d.jong), ch];
   }
 
   function getConsonantsByTarget(t) {
@@ -1420,7 +1519,7 @@
         if (full && !BAD_SYL.has(full) && !used.has(full)) {
           used.add(full);
           const isDecomp = modeOverride === 'decomp' ? true : (items.length % 3 === 2);
-          items.push({ kind: 'batchim_asm', base, batchim: b, text: full, isDecomp, say: full });
+          items.push({ kind: 'batchim_asm', base, batchim: b, soundBatchim: getBatchimSound(b), text: full, isDecomp, say: full });
         }
       }
       return items;
@@ -1649,6 +1748,93 @@
     }
 
     if (item.kind === 'batchim_asm') {
+      const sb = item.soundBatchim || getBatchimSound(item.batchim);
+      if (state.batchimMode === 'sound') {
+        if (help === 'high') {
+          return `<div class="q-card">
+            <div class="q-top">
+              <div style="display:flex;align-items:center;gap:7px;">
+                <span class="q-num">${num}</span>
+                <span class="big-char">${item.text}</span>
+              </div>
+              <span class="sound-pill">받침 ${item.batchim} · ${item.base}~ ${sb} → ${item.text}!</span>
+            </div>
+            <div class="sound-bridge-row">
+              <span class="jamo-chip jamo-cho">${item.base}</span>
+              <span class="jamo-eq">+</span>
+              <span class="jamo-chip jamo-jong">${sb}</span>
+              <span class="jamo-eq">→</span>
+              ${writeBoxHtml(item.text, 'ghost')}
+            </div>
+          </div>`;
+        }
+        if (help === 'medium') {
+          if (item.isDecomp) {
+            return `<div class="q-card">
+              <div class="q-top">
+                <div style="display:flex;align-items:center;gap:7px;">
+                  <span class="q-num">${num}</span>
+                  <span class="big-char">${item.text}</span>
+                </div>
+                <span class="sound-pill">소리 쪼개기</span>
+              </div>
+              <div class="sound-bridge-row">
+                <span class="jamo-chip jamo-cho">${item.base}</span>
+                <span class="jamo-eq">+</span>
+                ${writeBoxHtml(sb, 'blank', 'sm')}
+                <span class="jamo-eq">→</span>
+                <span class="jamo-chip jamo-result">${item.text}</span>
+              </div>
+            </div>`;
+          }
+          return `<div class="q-card">
+            <div class="q-top">
+              <span class="q-num">${num}</span>
+              <span class="sound-pill">소리 합체 (받침 ${item.batchim})</span>
+            </div>
+            <div class="sound-bridge-row">
+              <span class="jamo-chip jamo-cho">${item.base}</span>
+              <span class="jamo-eq">+</span>
+              <span class="jamo-chip jamo-jong">${sb}</span>
+              <span class="jamo-eq">→</span>
+              ${writeBoxHtml(item.text, 'blank')}
+            </div>
+          </div>`;
+        }
+        // help === 'none'
+        if (item.isDecomp) {
+          return `<div class="q-card">
+            <div class="q-top">
+              <div style="display:flex;align-items:center;gap:7px;">
+                <span class="q-num">${num}</span>
+                <span class="big-char">${item.text}</span>
+              </div>
+              <span class="sound-pill">쪼개고 합치기</span>
+            </div>
+            <div class="sound-bridge-row">
+              ${writeBoxHtml(item.base, 'blank', 'sm')}
+              <span class="jamo-eq">+</span>
+              ${writeBoxHtml(sb, 'blank', 'sm')}
+              <span class="jamo-eq">→</span>
+              ${writeBoxHtml(item.text, 'blank', 'sm')}
+            </div>
+          </div>`;
+        }
+        return `<div class="q-card">
+          <div class="q-top">
+            <span class="q-num">${num}</span>
+            <span class="sound-pill">소리 합체</span>
+          </div>
+          <div class="sound-bridge-row">
+            <span class="jamo-chip jamo-cho">${item.base}</span>
+            <span class="jamo-eq">+</span>
+            <span class="jamo-chip jamo-jong">${sb}</span>
+            <span class="jamo-eq">→</span>
+            ${writeBoxHtml(item.text, 'blank')}
+          </div>
+        </div>`;
+      }
+
       const bBox = help === 'high' ? writeBoxHtml(item.text, 'ghost') : writeBoxHtml(item.text, 'blank');
       const eq = item.isDecomp && help !== 'high'
         ? `<span class="big-char">${item.text}</span><span class="jamo-eq">=</span><span class="jamo-chip jamo-cho">${item.base}</span><span class="jamo-eq">+</span>${writeBoxHtml(item.batchim, 'blank', 'sm')}`
@@ -1792,14 +1978,14 @@
               <div>이름: <span class="ws-meta-line">${studentName}</span></div>
             </div>
           </div>
-          <div class="ws-guide">💡 ${st.guide[pg.help]}</div>
+          <div class="ws-guide">💡 ${(state.stage === 6 && state.batchimMode === 'sound' && st.soundGuide) ? st.soundGuide[pg.help] : st.guide[pg.help]}</div>
         </div>
         <div class="ws-body">
           <div class="problem-grid ${colsCls}">${cards}</div>
         </div>
         <footer class="ws-footer">
           <span>천천히 소리 내어 읽으며 쓰면 한글 실력이 쑥쑥! ⭐</span>
-          <span>한글 해득 징검다리 v1.0</span>
+          <span>한글 해득 징검다리 v1.1</span>
         </footer>
       </section>`;
     }).join('');
@@ -1867,13 +2053,18 @@
     if (tb.subTab === 'trace') {
       const item = items[tb.traceIdx] || items[0] || { text: '가', say: '가' };
       const firstChar = [...item.text][0] || '가';
+      const firstDecomp = decompose(firstChar);
+      const hasBatchim = !!(firstDecomp && firstDecomp.jong);
+      const sb = hasBatchim ? getBatchimSound(firstDecomp.jong) : '';
       bodyHtml = `<div class="tb-panel">
         <div class="canvas-stage">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;">
             <span style="font-size:0.9rem;font-weight:900;color:#475569;">${tb.traceIdx + 1} / ${items.length}</span>
             <span style="font-size:1.5rem;font-weight:900;">${item.emoji || ''} ${item.text}</span>
             <button type="button" class="btn-action btn-refresh" id="tb-say-trace" style="padding:7px 13px;">🔊 소리 듣기</button>
+            ${hasBatchim ? `<button type="button" class="btn-action" id="tb-say-split" style="padding:7px 13px;background:var(--jong);color:#fff;">🗣️ 쪼개서 듣기 (${firstDecomp.base} + ${sb} → ${firstChar})</button>` : ''}
           </div>
+          ${hasBatchim ? `<div class="tb-sound-bridge">${renderSoundBridgeChips(firstChar)}</div>` : ''}
           <div style="display:flex;gap:5px;align-items:center;">${renderJamoChips(firstChar)}</div>
           <div class="canvas-box-wrap">
             ${tb.showGhost ? `<div class="canvas-ghost">${firstChar}</div>` : ''}
@@ -1893,14 +2084,18 @@
     } else if (tb.subTab === 'quiz') {
       if (!tb.quizCurrent) tb.quizCurrent = makeQuizQuestion();
       const q = tb.quizCurrent;
+      const ansTargetChar = q ? ([...q.ans.text].find(ch => { const d = decompose(ch); return d && d.jong; }) || '') : '';
       bodyHtml = `<div class="tb-panel" style="text-align:center;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-weight:900;">
           <span>점수: <span style="color:#2563eb;">${tb.quizScore}점</span></span>
           <span>연속 정답: <span style="color:#059669;">🔥 ${tb.quizStreak}</span></span>
         </div>
-        <button type="button" class="btn-action btn-refresh" id="tb-quiz-play" style="font-size:1.15rem;padding:14px 28px;border-radius:14px;">
-          🔊 소리 듣고 알맞은 글자 찾기
-        </button>
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
+          <button type="button" class="btn-action btn-refresh" id="tb-quiz-play" style="font-size:1.1rem;padding:13px 24px;border-radius:14px;">
+            🔊 소리 듣고 알맞은 글자 찾기
+          </button>
+          ${ansTargetChar ? `<button type="button" class="btn-action" id="tb-quiz-hint" style="font-size:0.95rem;padding:13px 18px;border-radius:14px;background:var(--jong);color:#fff;">💡 쪼개서 힌트 듣기</button>` : ''}
+        </div>
         <div class="quiz-grid">
           ${q.options.map((opt, idx) => {
             let cls = '';
@@ -1916,11 +2111,17 @@
     } else {
       // 자모 합체 실험실
       const assembled = compose(tb.labCho, tb.labJung, tb.labJong);
+      const labBase = compose(tb.labCho, tb.labJung, '');
+      const labSoundB = getBatchimSound(tb.labJong);
       bodyHtml = `<div class="tb-panel">
         <div class="lab-result">
           <div class="lab-big-char">${assembled}</div>
-          <div style="display:flex;gap:6px;align-items:center;margin:10px 0;">${renderJamoChips(assembled)}</div>
-          <button type="button" class="btn-action btn-refresh" id="tb-lab-say">🔊 "${assembled}" 소리 듣기</button>
+          ${tb.labJong ? `<div class="tb-sound-bridge" style="margin:8px 0 4px;">${renderSoundBridgeChips(assembled)}</div>` : ''}
+          <div style="display:flex;gap:6px;align-items:center;margin:8px 0 12px;">${renderJamoChips(assembled)}</div>
+          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;">
+            ${tb.labJong ? `<button type="button" class="btn-action" id="tb-lab-split" style="background:var(--jong);color:#fff;">🗣️ 쪼개서 듣기 (${labBase} + ${labSoundB} → ${assembled})</button>` : ''}
+            <button type="button" class="btn-action btn-refresh" id="tb-lab-say">🔊 "${assembled}" 바로 듣기</button>
+          </div>
         </div>
         <div class="lab-picker-row">
           <div style="font-size:0.82rem;font-weight:900;color:var(--cho);">1. 자음 (초성) 고르기</div>
@@ -1935,10 +2136,10 @@
           </div>
         </div>
         <div class="lab-picker-row" style="margin-bottom:0;">
-          <div style="font-size:0.82rem;font-weight:900;color:var(--jong);">3. 받침 (종성) 고르기 (선택)</div>
+          <div style="font-size:0.82rem;font-weight:900;color:var(--jong);">3. 받침 (종성) 고르기 · 으+받침 소리</div>
           <div class="lab-keys">
-            <button type="button" class="lab-key jong ${tb.labJong === '' ? 'active' : ''}" data-lab-jong="">없음</button>
-            ${REP_BATCHIMS.map(b => `<button type="button" class="lab-key jong ${tb.labJong === b ? 'active' : ''}" data-lab-jong="${b}">${b}</button>`).join('')}
+            <button type="button" class="lab-key jong ${tb.labJong === '' ? 'active' : ''}" data-lab-jong="" style="padding:0 10px;">없음</button>
+            ${REP_BATCHIMS.map(b => `<button type="button" class="lab-key jong ${tb.labJong === b ? 'active' : ''}" data-lab-jong="${b}" style="padding:0 10px;">${b}<span class="lab-key-sub">(${getBatchimSound(b)})</span></button>`).join('')}
           </div>
         </div>
       </div>`;
@@ -1993,6 +2194,12 @@
         <button type="button" class="pill ${state.vowelSet === 6 ? 'active' : ''}" data-vset="6">기본 6모음 (ㅏㅓㅗㅜㅡㅣ)</button>
         <button type="button" class="pill ${state.vowelSet === 10 ? 'active' : ''}" data-vset="10">기본 10모음</button>
       `;
+    } else if (state.stage === 6) {
+      vWrap.style.display = 'flex';
+      vWrap.innerHTML = `
+        <button type="button" class="pill ${state.batchimMode === 'sound' ? 'active' : ''}" data-bmode="sound">🔊 소리 받침 (곤 → 고+은 → 곤)</button>
+        <button type="button" class="pill ${state.batchimMode === 'jamo' ? 'active' : ''}" data-bmode="jamo">🔤 자모 받침 (고+ㄴ = 곤)</button>
+      `;
     } else {
       vWrap.style.display = 'none';
     }
@@ -2044,6 +2251,9 @@
     const vBtn = t.closest('[data-vset]');
     if (vBtn) { state.vowelSet = Number(vBtn.dataset.vset); buildAllPages(); return; }
 
+    const bModeBtn = t.closest('[data-bmode]');
+    if (bModeBtn) { state.batchimMode = bModeBtn.dataset.bmode; renderAll(); return; }
+
     const hBtn = t.closest('[data-help]');
     if (hBtn && !hBtn.disabled) { state.help = hBtn.dataset.help; buildAllPages(); return; }
 
@@ -2080,10 +2290,27 @@
       if (item) speak(item.say);
       return;
     }
+    if (t.id === 'tb-say-split') {
+      const item = getTabletItems()[state.tablet.traceIdx];
+      if (item) {
+        const firstChar = [...item.text][0] || '';
+        speakSequence(getSplitSpeechParts(firstChar));
+      }
+      return;
+    }
 
     // 퀴즈 컨트롤
     if (t.id === 'tb-quiz-play') {
       if (state.tablet.quizCurrent) speak(state.tablet.quizCurrent.ans.say);
+      return;
+    }
+    if (t.id === 'tb-quiz-hint') {
+      if (state.tablet.quizCurrent) {
+        const ansText = state.tablet.quizCurrent.ans.text;
+        const targetChar = [...ansText].find(ch => { const d = decompose(ch); return d && d.jong; });
+        if (targetChar) speakSequence(getSplitSpeechParts(targetChar));
+        else speak(ansText);
+      }
       return;
     }
     const qOpt = t.closest('[data-quiz-idx]');
@@ -2116,21 +2343,32 @@
     if (lCho) {
       state.tablet.labCho = lCho.dataset.labCho;
       renderTabletArea();
-      speak(compose(state.tablet.labCho, state.tablet.labJung, state.tablet.labJong));
+      const assembled = compose(state.tablet.labCho, state.tablet.labJung, state.tablet.labJong);
+      if (state.tablet.labJong) speakSequence(getSplitSpeechParts(assembled));
+      else speak(assembled);
       return;
     }
     const lJung = t.closest('[data-lab-jung]');
     if (lJung) {
       state.tablet.labJung = lJung.dataset.labJung;
       renderTabletArea();
-      speak(compose(state.tablet.labCho, state.tablet.labJung, state.tablet.labJong));
+      const assembled = compose(state.tablet.labCho, state.tablet.labJung, state.tablet.labJong);
+      if (state.tablet.labJong) speakSequence(getSplitSpeechParts(assembled));
+      else speak(assembled);
       return;
     }
     const lJong = t.closest('[data-lab-jong]');
     if (lJong) {
       state.tablet.labJong = lJong.dataset.labJong;
       renderTabletArea();
-      speak(compose(state.tablet.labCho, state.tablet.labJung, state.tablet.labJong));
+      const assembled = compose(state.tablet.labCho, state.tablet.labJung, state.tablet.labJong);
+      if (state.tablet.labJong) speakSequence(getSplitSpeechParts(assembled));
+      else speak(assembled);
+      return;
+    }
+    if (t.id === 'tb-lab-split') {
+      const assembled = compose(state.tablet.labCho, state.tablet.labJung, state.tablet.labJong);
+      speakSequence(getSplitSpeechParts(assembled));
       return;
     }
     if (t.id === 'tb-lab-say') {
