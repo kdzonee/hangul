@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>찬찬한글 맞춤 워크북 · 문제 생성기 (v2.0)</title>
+<title>찬찬한글 맞춤 워크북 · 문제 생성기 (v2.1)</title>
 <style>
   /* ================= 1. 디자인 토큰 & 기본 설정 ================= */
   :root {
@@ -468,7 +468,7 @@
   }
   .ws-meta-line {
     display: inline-block;
-    min-width: 68px;
+    min-width: 96px;
     border-bottom: 1.5px solid #334155;
     text-align: center;
   }
@@ -599,34 +599,34 @@
   .cc-table .th-base {
     background: var(--cho-soft);
     color: #0f172a;
-    font-size: 1.35rem;
+    font-size: 1.48rem;
     font-weight: 900;
-    height: 36px;
+    height: 40px;
   }
   .cc-table .th-jong {
     background: var(--jong);
     color: #fff;
-    font-size: 1.35rem;
+    font-size: 1.55rem;
     font-weight: 900;
-    width: 44px;
+    width: 48px;
   }
   .cc-table .th-cho {
     background: var(--cho);
     color: #fff;
-    font-size: 1.3rem;
+    font-size: 1.35rem;
     font-weight: 900;
-    width: 44px;
+    width: 48px;
   }
   .cc-table .th-jung {
     background: var(--jung-soft);
     color: var(--jung);
-    font-size: 1.3rem;
+    font-size: 1.38rem;
     font-weight: 900;
-    height: 34px;
+    height: 38px;
   }
   .cc-table td.write-cell {
-    height: 44px;
-    font-size: 1.48rem;
+    height: 60px;
+    font-size: 1.85rem;
     font-weight: 900;
     position: relative;
     background: #fff;
@@ -669,44 +669,45 @@
     align-items: stretch;
   }
   .split-syl {
-    width: 52px;
+    width: 56px;
     border: 1.8px solid #94a3b8;
-    border-radius: 8px;
+    border-radius: 9px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
     background: #fff;
   }
-  .split-syl.sm { width: 45px; }
+  .split-syl.sm { width: 48px; }
   .split-syl-top {
     background: var(--cho-soft);
     color: #0f172a;
-    font-size: 1.48rem;
+    font-size: 1.72rem;
     font-weight: 900;
-    height: 36px;
+    height: 40px;
     display: flex;
     align-items: center;
     justify-content: center;
     border-bottom: 1.5px solid #cbd5e1;
     line-height: 1;
   }
-  .split-syl.sm .split-syl-top { font-size: 1.24rem; height: 30px; }
+  .split-syl.sm .split-syl-top { font-size: 1.45rem; height: 34px; }
   .split-syl-bot {
     background: #fff;
     color: var(--jong);
-    font-size: 1.22rem;
+    font-size: 1.52rem;
     font-weight: 900;
-    height: 28px;
+    height: 32px;
     display: flex;
     align-items: center;
     justify-content: center;
+    text-align: center;
     white-space: nowrap;
     line-height: 1;
   }
   .split-syl.has-jong .split-syl-bot {
     background: var(--jong-soft);
   }
-  .split-syl.sm .split-syl-bot { font-size: 1.02rem; height: 24px; }
+  .split-syl.sm .split-syl-bot { font-size: 1.3rem; height: 28px; }
   .split-hint-sub {
     font-size: 0.68rem;
     font-weight: 800;
@@ -717,13 +718,13 @@
   .tree-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 9px;
+    gap: 11px;
   }
   .tree-card {
     border: 1.5px solid #cbd5e1;
-    border-radius: 12px;
+    border-radius: 13px;
     background: #f8fafc;
-    padding: 8px 6px 9px;
+    padding: 10px 8px 12px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -731,9 +732,9 @@
   }
   .tree-card-tag {
     position: absolute;
-    top: 5px;
-    left: 7px;
-    font-size: 0.66rem;
+    top: 6px;
+    left: 8px;
+    font-size: 0.7rem;
     font-weight: 900;
     color: #64748b;
   }
@@ -741,19 +742,19 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 18px;
+    gap: 20px;
   }
   .tree-node {
-    width: 46px;
-    height: 46px;
+    width: 60px;
+    height: 60px;
     border: 2px solid #64748b;
-    border-radius: 10px;
+    border-radius: 11px;
     background: #fff;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    font-size: 1.55rem;
+    font-size: 1.95rem;
     font-weight: 900;
     line-height: 1;
     position: relative;
@@ -784,50 +785,50 @@
     display: block;
   }
 
-  /* 음절 상자 (익힘책 따라쓰기 시그니처) */
+  /* 음절 상자 (익힘책 따라쓰기 시그니처 - 넉넉한 연필 쓰기 규격) */
   .sylbox-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 10px 14px;
+    gap: 12px 14px;
   }
   .sylbox-card {
     border: 1.5px solid #cbd5e1;
-    border-radius: 12px;
-    padding: 8px 10px;
+    border-radius: 13px;
+    padding: 10px 12px;
     background: #fff;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
   }
   .sylbox-word-row {
     display: flex;
-    gap: 6px;
+    gap: 7px;
     align-items: center;
     justify-content: center;
   }
   .sylbox {
-    width: 50px;
-    height: 58px;
-    border: 1.8px solid #475569;
-    border-radius: 6px;
+    width: 72px;
+    height: 88px;
+    border: 2px solid #475569;
+    border-radius: 8px;
     display: grid;
-    grid-template-rows: 38px 20px;
+    grid-template-rows: 53px 35px;
     overflow: hidden;
     background: #fff;
   }
   .sylbox-upper {
     display: grid;
-    border-bottom: 1.2px solid #94a3b8;
+    border-bottom: 1.4px solid #94a3b8;
   }
-  .sylbox-upper.v-vert { grid-template-columns: 27px 21px; }
-  .sylbox-upper.v-horiz { grid-template-rows: 21px 17px; }
+  .sylbox-upper.v-vert { grid-template-columns: 39px 31px; }
+  .sylbox-upper.v-horiz { grid-template-rows: 29px 24px; }
   .sylbox-cho {
     background: var(--cho-soft);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.15rem;
+    font-size: 1.5rem;
     font-weight: 900;
     color: var(--cho);
     border-right: 1px dashed #cbd5e1;
@@ -835,24 +836,24 @@
   .sylbox-upper.v-horiz .sylbox-cho {
     border-right: none;
     border-bottom: 1px dashed #cbd5e1;
-    font-size: 1.05rem;
+    font-size: 1.32rem;
   }
   .sylbox-jung {
     background: var(--jung-soft);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.15rem;
+    font-size: 1.5rem;
     font-weight: 900;
     color: var(--jung);
   }
-  .sylbox-upper.v-horiz .sylbox-jung { font-size: 1.05rem; }
+  .sylbox-upper.v-horiz .sylbox-jung { font-size: 1.32rem; }
   .sylbox-jong {
     background: #fff;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.05rem;
+    font-size: 1.42rem;
     font-weight: 900;
     color: var(--jong);
   }
@@ -1258,7 +1259,7 @@
   <header class="control-panel no-print">
     <div class="cp-top">
       <div>
-        <h1 class="brand-title">📖 찬찬한글 맞춤 워크북 · 문제 생성기 <span class="brand-badge">공식 계열성 v2.0</span></h1>
+        <h1 class="brand-title">📖 찬찬한글 맞춤 워크북 · 문제 생성기 <span class="brand-badge">공식 계열성 v2.1</span></h1>
         <p class="brand-sub">한국교육과정평가원 『찬찬한글』 · 『익힘책』 · 『진단도구』 5대 영역 26차시 커리큘럼 기반 무한 문제 생성</p>
       </div>
       <div class="mode-switch">
@@ -2237,22 +2238,21 @@
   }
 
   /* ================= 6. 공통 HTML 렌더 헬퍼 ================= */
-  function renderSplitSyllableHtml(ch, size = '', showHint = false) {
+  function renderSplitSyllableHtml(ch, size = '') {
     const d = decompose(ch);
     if (!d) {
       return `<div class="split-syl ${size}"><div class="split-syl-top">${ch}</div><div class="split-syl-bot">&nbsp;</div></div>`;
     }
     const hasJ = !!d.jong;
     const bot = hasJ ? d.jong : '&nbsp;';
-    const hint = (showHint && hasJ) ? `<span style="font-size:0.56rem;color:#64748b;margin-left:2px;font-weight:800;">/${getBatchimSound(d.jong)}/</span>` : '';
     return `<div class="split-syl ${size} ${hasJ ? 'has-jong' : ''}">
       <div class="split-syl-top">${d.base}</div>
-      <div class="split-syl-bot">${bot}${hint}</div>
+      <div class="split-syl-bot">${bot}</div>
     </div>`;
   }
 
-  function renderSplitWordHtml(word, size = '', showHint = false) {
-    return `<div class="split-syl-row">${[...word].map(ch => renderSplitSyllableHtml(ch, size, showHint)).join('')}</div>`;
+  function renderSplitWordHtml(word, size = '') {
+    return `<div class="split-syl-row">${[...word].map(ch => renderSplitSyllableHtml(ch, size)).join('')}</div>`;
   }
 
   function renderSyllableBoxHtml(ch, mode = 'solid', blankPart = '') {
@@ -2428,7 +2428,7 @@
                 <th class="th-cho" style="width:62px;">${c} [${CHO_SOUND_GUIDE[c][1]}]</th>
                 ${Array.from({ length: 7 }, (_, i) => {
                   const showG = help === 'high' || (help === 'medium' && i < 3) || (help === 'none' && i === 0);
-                  return `<td class="write-cell" style="height:36px;">${showG ? `<span class="cell-ghost">${c}</span>` : ''}</td>`;
+                  return `<td class="write-cell" style="height:46px;">${showG ? `<span class="cell-ghost">${c}</span>` : ''}</td>`;
                 }).join('')}
               </tr>
             `).join('')}
@@ -2469,14 +2469,14 @@
                 <th class="th-jung" style="width:66px;font-size:1.5rem;">${v}</th>
                 ${Array.from({ length: 7 }, (_, i) => {
                   const showG = help === 'high' || (help === 'medium' && i < 3) || (help === 'none' && i === 0);
-                  return `<td class="write-cell" style="height:46px;">${showG ? `<span class="cell-ghost">${v}</span>` : ''}</td>`;
+                  return `<td class="write-cell" style="height:56px;">${showG ? `<span class="cell-ghost">${v}</span>` : ''}</td>`;
                 }).join('')}
               </tr>
               <tr>
                 <th class="th-base" style="width:66px;font-size:1.45rem;">${compose('ㅇ', v, '')}</th>
                 ${Array.from({ length: 7 }, (_, i) => {
                   const showG = help === 'high' || (help === 'medium' && i < 2);
-                  return `<td class="write-cell" style="height:46px;">${showG ? `<span class="cell-ghost">${compose('ㅇ', v, '')}</span>` : ''}</td>`;
+                  return `<td class="write-cell" style="height:56px;">${showG ? `<span class="cell-ghost">${compose('ㅇ', v, '')}</span>` : ''}</td>`;
                 }).join('')}
               </tr>
             `).join('')}
@@ -2527,9 +2527,9 @@
           const resInner = help === 'high' ? `<span class="cell-ghost">${it.res}</span>` : '';
           return `<div class="tree-card">
             <span class="tree-card-tag">${idx + 1}. ${it.label}</span>
-            <div class="tree-row" style="margin-top:12px;">
+            <div class="tree-row" style="margin-top:14px;">
               <div class="tree-node ${it.aCls}">${it.a}</div>
-              <div class="tree-node ${it.bCls}">${it.b}${showSub ? `<span class="node-sub">${it.bSub}</span>` : ''}</div>
+              <div class="tree-node ${it.bCls}">${it.b}</div>
             </div>
             ${svgConn}
             <div class="tree-node blank">${resInner}</div>
@@ -2777,7 +2777,7 @@
         data.sampleWords = fillPool(lesson.words, 10);
       }
     } else if (activity === 'tree') {
-      data.items = generateTreeItems(lesson, 12);
+      data.items = generateTreeItems(lesson, 9);
     } else if (activity === 'read_meaning') {
       data.words = fillPool(lesson.words, 12);
     } else if (activity === 'read_nonsense') {
@@ -2792,7 +2792,7 @@
     } else if (activity === 'find_listen') {
       data.items = generateListenPairs(lesson, 12);
     } else if (activity === 'sylbox') {
-      const cnt = help === 'high' ? 6 : 10;
+      const cnt = help === 'high' ? 6 : 8;
       data.words = fillPool(lesson.words, cnt);
     }
 
@@ -2967,7 +2967,7 @@
         </div>
         <footer class="ws-footer">
           <span>천천히 소리 내어 읽고 쓰며 찬찬한글 실력을 키워요 ⭐</span>
-          <span>찬찬한글 맞춤 워크북 v2.0</span>
+          <span>찬찬한글 맞춤 워크북 v2.1</span>
         </footer>
       </section>`;
     }).join('');
